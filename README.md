@@ -1,4 +1,4 @@
-# Carnet EPS — V1.0
+# Carnet EPS — V1.1
 
 Première base mobile-first, installable (PWA), sans compte et avec stockage local IndexedDB.
 
@@ -19,3 +19,11 @@ Le projet est statique : déposer les fichiers à la racine d'un dépôt GitHub 
 - Import Excel/Numbers direct non inclus : passer par CSV.
 - IndexedDB n'est pas chiffré par l'application ; la sauvegarde JSON est en clair. Ne pas y enregistrer de données réelles d'élèves avant validation par la direction et le DPO de l'établissement.
 - Le fonctionnement hors ligne doit être vérifié après le premier chargement en ligne sur les appareils cibles.
+
+
+## Mise à jour — import anonymisé des élèves
+- Choix des colonnes prénom et nom dans l'import CSV.
+- Aperçu avant validation et détection des doublons dans la classe.
+- Seule l'initiale du nom est affichée dans les listes ; le nom complet reste dans le stockage local pour distinguer les homonymes et éviter les doublons.
+- Les fiches existantes restent intactes dans le stockage local.
+- En cas d'homonymie sur le prénom et l'initiale, un numéro différencie l'affichage.
