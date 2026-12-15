@@ -36,3 +36,11 @@ Le projet est statique : déposer les fichiers à la racine d'un dépôt GitHub 
 - Création automatique des classes manquantes et affectation des élèves.
 - Réutilisation des classes déjà présentes et prévention des doublons par classe.
 - Si aucune colonne classe n’est utilisée, les élèves sont importés dans la classe actuellement sélectionnée, comme auparavant.
+
+
+## V1.4 — Saisie rapide
+- Formulaire d'observation rapide directement dans la vue d'une classe.
+- Sélection d'un élève, catégorie, date et texte libre.
+- Dictée vocale française si l'API SpeechRecognition est disponible dans le navigateur ; relecture et validation manuelles avant enregistrement.
+- Les observations sont stockées localement dans IndexedDB et incluses dans les sauvegardes.
+- La dictée vocale peut nécessiter une connexion et n'est pas garantie hors ligne.

@@ -12,3 +12,34 @@
 .preview-choice input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;accent-color:#1d5945}
 .preview-choice span{display:block}
 .preview-choice small{display:block;color:#9a6d2e;font-size:10px;margin-top:3px;line-height:1.35}
+
+/* Fiches individuelles et observations — V1.3 */
+.student-open{border:0;background:transparent;text-align:left;padding:2px 4px;flex:1;min-width:0;color:#294538;cursor:pointer}
+.student-open strong{display:block;font-size:12px}
+.student-open small{display:block;font-size:10px;color:#7e8d83;margin-top:4px}
+.student-item{gap:8px}
+.profile-head{margin-bottom:16px}
+.profile-head h3{font-size:21px;margin:6px 0}
+.panel-sub{background:#f8faf8;border:1px solid #e6ede7;border-radius:13px;padding:14px;margin:12px 0}
+.panel-sub h4,.profile-history h4{font-size:14px;margin:0 0 8px;color:#294538}
+.observation-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.observation-fields label{margin:6px 0}
+select{display:block;width:100%;margin-top:6px;border:1px solid #dce5de;border-radius:9px;padding:11px;background:#fbfcfb;color:#23372c;font:inherit;font-size:13px}
+.observation-card{border:1px solid #e6ede7;border-radius:12px;padding:12px;margin:8px 0;background:#fff}
+.observation-meta{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.observation-meta strong{font-size:12px;color:#315b48}
+.observation-meta span,.observation-card small{font-size:10px;color:#849087}
+.observation-card p{font-size:12px;line-height:1.55;white-space:pre-wrap;margin:8px 0}
+.observation-card .mini-btn{margin-top:5px}
+@media(max-width:420px){.observation-fields{grid-template-columns:1fr;gap:0}}
+
+/* Saisie rapide V1.4 */
+.quick-entry{margin:14px 0;background:#f8faf8}
+.quick-entry .panel-head{margin-bottom:8px}
+.quick-entry .panel-head h4{margin:0 0 3px}
+.quick-entry .panel-head p{margin:0;font-size:11px}
+.quick-entry label{margin:7px 0}
+.quick-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.quick-actions button{flex:1}
+.voice-status{font-size:10px;line-height:1.4;margin:7px 0 0}
+.quick-entry textarea{min-height:64px}

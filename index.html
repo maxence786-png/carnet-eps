@@ -17,7 +17,7 @@
       <div class="section-heading"><div><p class="eyebrow">VUE D'ENSEMBLE</p><h2>Mon espace EPS</h2></div><button class="primary" id="quickAddClass">+ Ajouter une classe</button></div>
       <div class="stats"><article class="stat"><span>Classes</span><strong id="statClasses">0</strong></article><article class="stat"><span>Élèves</span><strong id="statStudents">0</strong></article><article class="stat"><span>Cycles</span><strong id="statCycles">5</strong></article><article class="stat"><span>Séances prévues</span><strong id="statSessions">45</strong></article></div>
       <div class="panel"><div class="panel-head"><div><h3>Mes classes</h3><p class="muted">Sélectionne une classe pour consulter ses élèves.</p></div><button class="text-btn" data-goto="classes">Tout voir →</button></div><div id="dashboardClasses" class="class-grid empty-state">Aucune classe pour le moment. Ajoute ta première classe pour commencer.</div></div>
-      <div class="notice"><strong>Version 1.0</strong><p>Cette première version fonctionne localement et sans compte. Les fonctions de dictée et d'assistance IA arriveront dans une prochaine étape, après validation du socle.</p></div>
+      <div class="notice"><strong>Version 1.3</strong><p>Cette première version fonctionne localement et sans compte. Les fiches individuelles et le suivi des observations sont maintenant disponibles. Les fonctions de dictée et d'assistance IA arriveront dans une prochaine étape, après validation du socle.</p></div>
     </section>
     <section id="classes" class="view">
       <div class="section-heading"><div><p class="eyebrow">ORGANISATION</p><h2>Classes & élèves</h2></div><button class="primary" id="addClassBtn">+ Nouvelle classe</button></div>
@@ -35,7 +35,7 @@
       <div class="panel"><h3>Importer une liste d'élèves</h3><p class="muted">Depuis Excel ou Numbers, exporte d'abord la liste au format CSV. Colonnes reconnues : nom, prénom (ou prenom). Tu pourras vérifier les élèves avant de les enregistrer.</p><p class="muted small-text">Conseil : évite d'ajouter des informations sensibles ou médicales dans cette application.</p></div>
       <div class="notice warning"><strong>À savoir sur les données scolaires</strong><p>Le stockage local réduit les transferts, mais ne suffit pas à garantir la conformité RGPD. Avant d'utiliser l'application avec de vraies données d'élèves, fais valider son usage par la direction et le DPO de ton établissement. Ne transmets pas de données nominatives à un service d'IA non validé.</p></div>
       <div class="panel danger-zone"><h3>Réinitialiser l'application</h3><p class="muted">Supprime toutes les classes, élèves, cycles, séances et périodes enregistrés sur cet appareil. Pense à exporter une sauvegarde avant.</p><button class="danger" id="resetBtn">Effacer toutes les données</button></div>
-      <p class="footer-note">Carnet EPS · V1.2 · Application en développement</p>
+      <p class="footer-note">Carnet EPS · V1.3 · Application en développement</p>
     </section>
   </main>
   <dialog id="classDialog"><form method="dialog" id="classForm"><div class="dialog-head"><h3 id="classDialogTitle">Nouvelle classe</h3><button class="icon-btn" value="cancel" aria-label="Fermer">✕</button></div><label>Nom de la classe<input id="className" required placeholder="Ex. 5e A"></label><label>Année scolaire<input id="classYear" placeholder="2026-2027"></label><div class="dialog-actions"><button class="secondary" value="cancel">Annuler</button><button class="primary" id="saveClassBtn" value="default">Enregistrer</button></div></form></dialog>
