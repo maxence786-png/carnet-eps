@@ -27,3 +27,12 @@ Le projet est statique : déposer les fichiers à la racine d'un dépôt GitHub 
 - Seule l'initiale du nom est affichée dans les listes ; le nom complet reste dans le stockage local pour distinguer les homonymes et éviter les doublons.
 - Les fiches existantes restent intactes dans le stockage local.
 - En cas d'homonymie sur le prénom et l'initiale, un numéro différencie l'affichage.
+
+
+## V1.2 — Import multi-classes depuis CSV
+- Détection automatique des colonnes « classe », « class », « division » ou « groupe ».
+- Sélection manuelle de la colonne classe si son intitulé est différent.
+- Aperçu des classes détectées et du nombre d’élèves par classe.
+- Création automatique des classes manquantes et affectation des élèves.
+- Réutilisation des classes déjà présentes et prévention des doublons par classe.
+- Si aucune colonne classe n’est utilisée, les élèves sont importés dans la classe actuellement sélectionnée, comme auparavant.

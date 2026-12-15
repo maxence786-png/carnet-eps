@@ -1,5 +1,5 @@
 const DB_NAME='carnet-eps-v1', DB_VERSION=1;
-let importRows=[], importHeaders=[], importFirstIndex=0, importLastIndex=1;
+let importRows=[], importHeaders=[], importFirstIndex=0, importLastIndex=1, importClassIndex=-1;
 let db, state={classes:[],students:[],cycles:[],semesters:[],settings:{schoolYear:'2026-2027',cycleCount:5,sessionsPerCycle:9}}, selectedClassId=null, pendingImport=[], activeSession=null;
 const $=id=>document.getElementById(id); const uid=()=>crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`;
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;['classes','students','cycles','semesters','settings'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'});});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
@@ -58,7 +58,8 @@ function handleCSV(file){
     const headers=importHeaders.map(normalizedHeader);
     let first=headers.findIndex(x=>['prenom','firstname','first name'].includes(x));
     let last=headers.findIndex(x=>['nom','lastname','surname','last name'].includes(x));
-    const hasHeaders=first>=0||last>=0;
+    importClassIndex=headers.findIndex(x=>['classe','class','division','groupe','group'].includes(x));
+    const hasHeaders=first>=0||last>=0||importClassIndex>=0;
     importRows=hasHeaders?matrix.slice(1):matrix;
     if(!importRows.length){alert('Aucune ligne d’élève trouvée.');return;}
     if(first<0)first=1;
@@ -77,39 +78,58 @@ function populateImportColumns(){
   const options=Array.from({length:width},(_,i)=>`<option value="${i}">${esc(importHeaders[i]||`Colonne ${i+1}`)}</option>`).join('');
   $('importFirstColumn').innerHTML=options;$('importLastColumn').innerHTML=options;
   $('importFirstColumn').value=String(importFirstIndex);$('importLastColumn').value=String(importLastIndex);
+  $('importClassColumn').innerHTML='<option value="-1">Aucune — utiliser la classe sélectionnée</option>'+options;
+  $('importClassColumn').value=String(importClassIndex);
   $('importFirstColumn').onchange=e=>{importFirstIndex=Number(e.target.value);refreshImportPreview();};
   $('importLastColumn').onchange=e=>{importLastIndex=Number(e.target.value);refreshImportPreview();};
+  $('importClassColumn').onchange=e=>{importClassIndex=Number(e.target.value);refreshImportPreview();};
 }
+function importClassName(row){return importClassIndex>=0?String(row[importClassIndex]||'').trim():'';}
 function refreshImportPreview(){
-  const existing=state.students.filter(s=>s.classId===selectedClassId);
   const seen=new Set();
   const candidates=importRows.map((row,index)=>{
     const first=String(row[importFirstIndex]||'').trim(),fullLast=String(row[importLastIndex]||'').trim(),last=surnameInitial(fullLast);
+    const className=importClassName(row)|| (importClassIndex>=0?'Classe non renseignée':(state.classes.find(c=>c.id===selectedClassId)?.name||'Classe sélectionnée'));
     if(!first||!fullLast)return null;
-    const key=`${first.toLocaleLowerCase('fr')}|${fullLast.toLocaleLowerCase('fr')}`;
+    const targetClass=state.classes.find(c=>c.name.toLocaleLowerCase('fr')===className.toLocaleLowerCase('fr'));
+    const existing=targetClass?state.students.filter(s=>s.classId===targetClass.id):[];
+    const key=`${className.toLocaleLowerCase('fr')}|${first.toLocaleLowerCase('fr')}|${fullLast.toLocaleLowerCase('fr')}`;
     const conflict=existing.some(s=>s.first.toLocaleLowerCase('fr')===first.toLocaleLowerCase('fr')&&String(s.last).toLocaleLowerCase('fr')===fullLast.toLocaleLowerCase('fr'))||seen.has(key);
     seen.add(key);
-    return {index,first,last,fullLast,conflict};
+    return {index,first,last,fullLast,className,conflict};
   }).filter(Boolean);
-  $('importSummary').textContent=`${candidates.length} ligne(s) exploitable(s) · ${candidates.filter(p=>!p.conflict).length} sans correspondance · ${candidates.filter(p=>p.conflict).length} correspondance(s) à vérifier.`;
-  $('importPreview').innerHTML=candidates.map(p=>`<label class="preview-choice"><input type="checkbox" data-import-row="${p.index}" ${p.conflict?'':'checked'}><span>${esc(p.first)} ${esc(p.last)}.${p.conflict?'<small>Correspondance possible : vérifier si doublon ou homonyme</small>':''}</span></label>`).join('');
+  const groups={};candidates.forEach(p=>groups[p.className]=(groups[p.className]||0)+1);
+  const groupText=Object.entries(groups).map(([name,count])=>`${name} : ${count} élève(s)`).join(' · ');
+  $('importSummary').textContent=`${candidates.length} élève(s) exploitable(s)${Object.keys(groups).length?' · '+Object.keys(groups).length+' classe(s) détectée(s)':''}. ${groupText}`;
+  $('importPreview').innerHTML=candidates.map(p=>`<label class="preview-choice"><input type="checkbox" data-import-row="${p.index}" ${p.conflict?'':'checked'}><span>${esc(p.first)} ${esc(p.last)}. <em>${esc(p.className)}</em>${p.conflict?'<small>Correspondance possible : vérifier si doublon ou homonyme</small>':''}</span></label>`).join('');
   $('confirmImportBtn').disabled=candidates.length===0;
 }
 $('confirmImportBtn').onclick=async e=>{
   e.preventDefault();
   const selected=new Set([...$('importPreview').querySelectorAll('[data-import-row]:checked')].map(x=>Number(x.dataset.importRow)));
-  // Les lignes au-delà de l'aperçu ne sont pas sélectionnées implicitement : éviter toute importation invisible.
-  let added=0;
-  const known=new Set(state.students.filter(s=>s.classId===selectedClassId).map(s=>`${s.first.toLocaleLowerCase('fr')}|${String(s.last).toLocaleLowerCase('fr')}`));
+  let added=0,created=0,skipped=0;
+  const classMap=new Map(state.classes.map(c=>[c.name.toLocaleLowerCase('fr'),c]));
+  const known=new Set(state.students.map(s=>`${s.classId}|${s.first.toLocaleLowerCase('fr')}|${String(s.last).toLocaleLowerCase('fr')}`));
   for(let i=0;i<importRows.length;i++){
     if(!selected.has(i))continue;
     const row=importRows[i],first=String(row[importFirstIndex]||'').trim(),last=String(row[importLastIndex]||'').trim();
     if(!first||!last)continue;
-    const key=`${first.toLocaleLowerCase('fr')}|${last.toLocaleLowerCase('fr')}`;
-    if(known.has(key))continue;
-    await put('students',{id:uid(),classId:selectedClassId,first,last,createdAt:new Date().toISOString()});known.add(key);added++;
+    const className=importClassName(row)||(importClassIndex>=0?'':(state.classes.find(c=>c.id===selectedClassId)?.name||''));
+    if(!className){skipped++;continue;}
+    const classKey=className.toLocaleLowerCase('fr');
+    let targetClass=classMap.get(classKey);
+    if(!targetClass){
+      targetClass={id:uid(),name:className,year:state.settings.schoolYear||''};
+      await put('classes',targetClass);classMap.set(classKey,targetClass);created++;
+    }
+    const key=`${targetClass.id}|${first.toLocaleLowerCase('fr')}|${last.toLocaleLowerCase('fr')}`;
+    if(known.has(key)){skipped++;continue;}
+    await put('students',{id:uid(),classId:targetClass.id,first,last,createdAt:new Date().toISOString()});known.add(key);added++;
   }
-  $('importDialog').close();$('backupStatus').textContent=`${added} élève(s) importé(s).`;await load();
+  const classNames=[...new Set(importRows.filter((_,i)=>selected.has(i)).map(row=>importClassName(row)||(importClassIndex>=0?'':(state.classes.find(c=>c.id===selectedClassId)?.name||''))).filter(Boolean))];
+  const firstClass=classNames.length===1?classMap.get(classNames[0].toLocaleLowerCase('fr')):null;
+  selectedClassId=firstClass?.id||selectedClassId;
+  $('importDialog').close();$('backupStatus').textContent=`${created} classe(s) créée(s), ${added} élève(s) importé(s), ${skipped} doublon(s)/ligne(s) ignoré(s).`;await load();
 };
 function renderPlanning(){const cycles=$('cycleList');cycles.innerHTML='';if(!state.cycles.length){cycles.className='empty-state';cycles.textContent='Aucun cycle créé. Tu peux ajouter tes cycles manuellement ou créer les cycles par défaut.';}else{cycles.className='cycle-list';state.cycles.forEach(c=>{const el=document.createElement('div');el.className='cycle-item';el.innerHTML=`<div class="cycle-top"><strong>${esc(c.name)}</strong><span><button class="mini-btn" data-add-session="${c.id}">+ Séance</button> <button class="mini-btn" data-delete-cycle="${c.id}">Supprimer</button></span></div><div class="session-list">${(c.sessions||[]).map((s,i)=>`<button class="session-row" data-session="${c.id}|${s.id}"><span>${s.date?new Date(s.date+'T12:00:00').toLocaleDateString('fr-FR')+' · ':''}${esc(s.title||`Séance ${i+1}`)}</span><small>${s.summary?'Résumé renseigné':'Ajouter un résumé'}　›</small></button>`).join('')||'<p class="muted">Aucune séance.</p>'}</div>`;cycles.append(el);});cycles.querySelectorAll('[data-add-session]').forEach(b=>b.onclick=()=>openSession(b.dataset.addSession));cycles.querySelectorAll('[data-delete-cycle]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer ce cycle et ses séances ?')){await del('cycles',b.dataset.deleteCycle);await load();}});cycles.querySelectorAll('[data-session]').forEach(b=>b.onclick=()=>{const [cid,sid]=b.dataset.session.split('|');openSession(cid,sid);});}
 const sem=$('semesterList');sem.innerHTML='';if(!state.semesters.length){sem.className='empty-state';sem.textContent='Aucun semestre défini.';}else{sem.className='semester-list';state.semesters.forEach(s=>{const d=document.createElement('div');d.className='semester-item';d.innerHTML=`<div class="cycle-top"><strong>${esc(s.name)}</strong><button class="mini-btn" data-delete-sem="${s.id}">Supprimer</button></div><p class="muted">${formatDate(s.start)} → ${formatDate(s.end)}</p>`;sem.append(d);});sem.querySelectorAll('[data-delete-sem]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer ce semestre ?')){await del('semesters',b.dataset.deleteSem);await load();}});}}
