@@ -30,6 +30,7 @@ function renderClasses(){const list=$('classList');list.innerHTML='';if(!state.c
   <form id="quickObservationForm">
     <label>Élève<select id="quickStudent" required><option value="">Choisir un élève</option>${pupils.map(p=>`<option value="${p.id}">${esc(studentDisplay(p,pupils))}</option>`).join('')}</select></label>
     <div class="observation-fields"><label>Catégorie<select id="quickType"><option>Réussite</option><option>Progression</option><option>Point à travailler</option><option>Engagement</option><option>Comportement</option><option>Technique</option><option>Tactique</option><option>Autre</option></select></label><label>Date<input id="quickDate" type="date" value="${new Date().toISOString().slice(0,10)}"></label></div>
+    <label>Séance liée (facultatif)<select id="quickSession"><option value="">Aucune séance</option>${state.cycles.flatMap(c=>(c.sessions||[]).map(s=>`<option value="${c.id}|${s.id}">${esc(c.name)} · ${esc(s.title||'Séance')}</option>`)).join('')}</select></label>
     <label>Observation<textarea id="quickText" rows="2" required placeholder="Ex. Réalise les déplacements avec davantage de fluidité…"></textarea></label>
     <div class="quick-actions"><button class="secondary" type="button" id="quickDictate">🎙 Dicter</button><button class="primary" type="submit">Enregistrer</button></div>
     <p class="voice-status muted" id="quickVoiceStatus">La dictée dépend de la prise en charge du navigateur et peut nécessiter une connexion.</p>
@@ -41,7 +42,11 @@ $('quickObservationForm').onsubmit=async e=>{
   const studentId=$('quickStudent').value,text=$('quickText').value.trim();
   if(!studentId||!text)return;
   const pupil=state.students.find(x=>x.id===studentId);
-  await put('observations',{id:uid(),studentId,classId:c.id,date:$('quickDate').value||new Date().toISOString().slice(0,10),type:$('quickType').value,text,cycleId:'',cycleName:'',createdAt:new Date().toISOString(),source:'quick-entry'});
+  const selectedSession=$('quickSession')?.value||'';
+  const [cycleId,sessionId]=selectedSession?selectedSession.split('|'):[ '', '' ];
+  const cycle=state.cycles.find(x=>x.id===cycleId);
+  const session=cycle?.sessions?.find(x=>x.id===sessionId);
+  await put('observations',{id:uid(),studentId,classId:c.id,date:$('quickDate').value||new Date().toISOString().slice(0,10),type:$('quickType').value,text,cycleId:cycle?.id||'',cycleName:cycle?.name||'',sessionId:session?.id||'',sessionName:session?.title||'',createdAt:new Date().toISOString(),source:'quick-entry'});
   await load();
   selectedClassId=c.id;
   renderClasses();
@@ -59,30 +64,82 @@ function startDictation(target,status){
     status.textContent="La dictée vocale n'est pas disponible dans ce navigateur. Tu peux saisir ton observation au clavier.";
     return;
   }
+  if(status.dataset.listening==='true'){
+    status.dataset.stopRequested='true';
+    status.textContent="Arrêt de la dictée…";
+    const active=status._recognition;
+    if(active){try{active.stop();}catch(e){}}
+    return;
+  }
+
   const recognition=new SpeechRecognition();
+  status._recognition=recognition;
   recognition.lang='fr-FR';
   recognition.interimResults=true;
   recognition.continuous=true;
-  let finalText=target.value.trim();
-  status.textContent="Écoute en cours… Appuie de nouveau sur le bouton ou termine la dictée pour arrêter.";
-  recognition.onresult=e=>{
-    let interim='';
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      const part=e.results[i][0].transcript;
-      if(e.results[i].isFinal)finalText+=(finalText?' ':'')+part;
-      else interim+=part;
+  recognition.maxAlternatives=1;
+
+  const prefix=target.value.trim();
+  let finalParts=[];
+  let stopped=false;
+  const button=target.closest('form')?.querySelector('#quickDictate')||status.parentElement.querySelector('button');
+
+  const renderTranscript=(interimParts=[])=>{
+    // Rebuild from the complete result list on every event instead of appending
+    // each event: browsers may resend already-finalized results.
+    const normalizedFinal=[];
+    for(const part of finalParts){
+      const value=String(part||'').trim();
+      if(!value)continue;
+      const previous=normalizedFinal[normalizedFinal.length-1];
+      const key=value.toLocaleLowerCase('fr').replace(/\s+/g,' ').replace(/[.,!?;:]+$/,'');
+      const previousKey=previous?.toLocaleLowerCase('fr').replace(/\s+/g,' ').replace(/[.,!?;:]+$/,'');
+      if(key!==previousKey)normalizedFinal.push(value);
     }
-    target.value=[finalText,interim].filter(Boolean).join(' ');
+    const interim=interimParts.map(x=>String(x||'').trim()).filter(Boolean);
+    target.value=[prefix,normalizedFinal.join(' '),interim.join(' ')].filter(Boolean).join(' ').trim();
   };
-  recognition.onerror=e=>{status.textContent=e.error==='not-allowed'?"Autorise le microphone dans le navigateur pour utiliser la dictée.":`Dictée interrompue (${e.error}).`;};
-  recognition.onend=()=>{target.value=finalText||target.value;status.textContent="Dictée terminée. Relis et corrige le texte avant de l'enregistrer.";};
-  try{recognition.start();}catch(err){status.textContent="Impossible de démarrer la dictée. Vérifie l'autorisation du microphone.";}
+
+  status.textContent="Écoute en cours… Appuie sur « Arrêter la dictée » pour terminer.";
   status.dataset.listening='true';
-  const stop=()=>{try{recognition.stop();}catch(e){}status.dataset.listening='false';};
-  const button=status.parentElement.querySelector('button');
-  button.textContent='■ Arrêter la dictée';
-  button.onclick=()=>{stop();button.textContent='🎙 Dicter';button.onclick=()=>startDictation(target,status);};
-  recognition.onend=()=>{target.value=finalText||target.value;status.textContent="Dictée terminée. Relis et corrige le texte avant de l'enregistrer.";button.textContent='🎙 Dicter';button.onclick=()=>startDictation(target,status);};
+  status.dataset.stopRequested='false';
+  if(button){button.textContent='■ Arrêter la dictée';button.onclick=()=>{status.dataset.stopRequested='true';status.textContent="Arrêt de la dictée…";try{recognition.stop();}catch(e){}};}
+
+  recognition.onresult=e=>{
+    finalParts=[];
+    const interimParts=[];
+    for(let i=0;i<e.results.length;i++){
+      const result=e.results[i];
+      const transcript=result?.[0]?.transcript||'';
+      if(result.isFinal)finalParts.push(transcript);
+      else interimParts.push(transcript);
+    }
+    renderTranscript(interimParts);
+  };
+  recognition.onerror=e=>{
+    const messages={
+      'not-allowed':"Autorise l'accès au microphone dans les paramètres du navigateur.",
+      'service-not-allowed':"Le service de reconnaissance vocale n'est pas autorisé.",
+      'no-speech':"Aucune parole détectée. Tu peux relancer la dictée.",
+      'audio-capture':"Aucun microphone n'a été détecté."
+    };
+    status.textContent=messages[e.error]||`Dictée interrompue (${e.error}).`;
+  };
+  recognition.onend=()=>{
+    stopped=true;
+    renderTranscript([]);
+    status.dataset.listening='false';
+    status._recognition=null;
+    status.textContent="Dictée terminée. Relis et corrige le texte avant de l'enregistrer.";
+    if(button){button.textContent='🎙 Dicter';button.onclick=()=>startDictation(target,status);}
+  };
+  try{recognition.start();}
+  catch(err){
+    status.dataset.listening='false';
+    status._recognition=null;
+    status.textContent="Impossible de démarrer la dictée. Vérifie l'autorisation du microphone.";
+    if(button){button.textContent='🎙 Dicter';button.onclick=()=>startDictation(target,status);}
+  }
 }
 
 let activeStudentId=null;
@@ -100,7 +157,7 @@ function openStudentProfile(studentId){
     <label>Cycle (facultatif)<select id="observationCycle"><option value="">Aucun cycle associé</option>${state.cycles.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select></label>
     <button class="primary" type="submit">Enregistrer l'observation</button>
   </form></div>
-  <div class="profile-history"><div class="panel-head"><h4>Historique des observations</h4></div>${records.length?records.map(o=>`<article class="observation-card"><div class="observation-meta"><strong>${esc(o.type||'Observation')}</strong><span>${formatDate(o.date)}</span></div><p>${esc(o.text)}</p>${o.cycleName?`<small>${esc(o.cycleName)}</small>`:''}<button class="mini-btn" data-delete-observation="${o.id}">Supprimer</button></article>`).join(''):'<p class="muted">Aucune observation pour le moment.</p>'}</div>`;
+  <div class="profile-history"><div class="panel-head"><h4>Historique des observations</h4></div>${records.length?records.map(o=>`<article class="observation-card"><div class="observation-meta"><strong>${esc(o.type||'Observation')}</strong><span>${formatDate(o.date)}</span></div><p>${esc(o.text)}</p>${o.cycleName?`<small>${esc(o.cycleName)}${o.sessionName?' · '+esc(o.sessionName):''}</small>`:''}<button class="mini-btn" data-delete-observation="${o.id}">Supprimer</button></article>`).join(''):'<p class="muted">Aucune observation pour le moment.</p>'}</div>`;
   $('backToClass').onclick=()=>renderClasses();
   $('observationForm').onsubmit=async e=>{
     e.preventDefault();
