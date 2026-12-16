@@ -1,46 +1,34 @@
-# Carnet EPS — V1.1
+# Carnet EPS — Version 1.4
 
-Première base mobile-first, installable (PWA), sans compte et avec stockage local IndexedDB.
+Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
-## Fonctionnalités incluses
+## Fonctionnalités présentes
 - Gestion des classes et des élèves.
-- Ajout individuel et import CSV (exporter Excel/Numbers en CSV UTF-8).
-- Organisation de l'année, cycles et séances.
-- Date et résumé collectif pour chaque séance.
-- Semestres personnalisés avec dates indépendantes des cycles.
-- Export et restauration d'une sauvegarde JSON.
-- Cache hors ligne des fichiers de l'application.
+- Import CSV avec sélection des colonnes et aperçu avant import.
+- Détection facultative de la colonne « Classe » pour répartir les élèves.
+- Affichage limité au prénom et à l'initiale du nom dans l'interface.
+- Fiches individuelles et historique des observations.
+- Ajout et suppression d'observations.
+- Saisie rapide d'une observation depuis une classe.
+- Dictée vocale en français si le navigateur et l'appareil la prennent en charge.
+- Stockage local dans IndexedDB et fonctionnement PWA avec cache des ressources.
 
-## Lancer / publier
-Le projet est statique : déposer les fichiers à la racine d'un dépôt GitHub puis activer GitHub Pages (Settings → Pages → Deploy from a branch → main → /(root)). Ouvrir l'URL HTTPS sur Android ou iPad et utiliser « Ajouter à l'écran d'accueil » / « Installer ».
+## Dictée vocale
+La reconnaissance vocale dépend du navigateur, de l'appareil et parfois d'une connexion. Le texte reconnu peut être relu et modifié avant enregistrement. La saisie manuelle reste disponible.
 
-## Limites de cette première version
-- Les observations individuelles détaillées, la dictée, la transcription et l'IA ne sont pas encore implémentées.
-- Import Excel/Numbers direct non inclus : passer par CSV.
-- IndexedDB n'est pas chiffré par l'application ; la sauvegarde JSON est en clair. Ne pas y enregistrer de données réelles d'élèves avant validation par la direction et le DPO de l'établissement.
-- Le fonctionnement hors ligne doit être vérifié après le premier chargement en ligne sur les appareils cibles.
+## Données et confidentialité
+Les classes, élèves et observations sont enregistrés localement dans le navigateur. Ne publiez jamais de listes réelles d'élèves ni d'observations dans le dépôt GitHub. La suppression des données du site ou du stockage du navigateur peut entraîner leur perte : effectuez régulièrement une sauvegarde depuis l'application lorsque cette fonction est disponible.
 
+Le stockage local ne suffit pas, à lui seul, à garantir la conformité réglementaire d'un usage en établissement. Faites valider les usages et traitements par l'établissement et son délégué à la protection des données avant d'y enregistrer des données réelles.
 
-## Mise à jour — import anonymisé des élèves
-- Choix des colonnes prénom et nom dans l'import CSV.
-- Aperçu avant validation et détection des doublons dans la classe.
-- Seule l'initiale du nom est affichée dans les listes ; le nom complet reste dans le stockage local pour distinguer les homonymes et éviter les doublons.
-- Les fiches existantes restent intactes dans le stockage local.
-- En cas d'homonymie sur le prénom et l'initiale, un numéro différencie l'affichage.
+## Mise à jour
+Remplacez à la racine du dépôt les sept fichiers de l'archive : `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, `icon.svg` et `README.md`. Attendez la publication GitHub Pages, puis fermez et rouvrez l'application ou actualisez la page. N'effacez pas les données du site pour forcer la mise à jour : cela pourrait supprimer les données locales.
 
+## Périmètre de la V1.4
+Cette version comprend la gestion des classes/élèves, les observations individuelles, la saisie rapide et la dictée vocale. L'analyse IA, les appréciations de cycle et de semestre, ainsi que l'import/analyse des résultats Pronote ne sont pas encore intégrés.
 
-## V1.2 — Import multi-classes depuis CSV
-- Détection automatique des colonnes « classe », « class », « division » ou « groupe ».
-- Sélection manuelle de la colonne classe si son intitulé est différent.
-- Aperçu des classes détectées et du nombre d’élèves par classe.
-- Création automatique des classes manquantes et affectation des élèves.
-- Réutilisation des classes déjà présentes et prévention des doublons par classe.
-- Si aucune colonne classe n’est utilisée, les élèves sont importés dans la classe actuellement sélectionnée, comme auparavant.
-
-
-## V1.4 — Saisie rapide
-- Formulaire d'observation rapide directement dans la vue d'une classe.
-- Sélection d'un élève, catégorie, date et texte libre.
-- Dictée vocale française si l'API SpeechRecognition est disponible dans le navigateur ; relecture et validation manuelles avant enregistrement.
-- Les observations sont stockées localement dans IndexedDB et incluses dans les sauvegardes.
-- La dictée vocale peut nécessiter une connexion et n'est pas garantie hors ligne.
+## Historique
+- **V1.4** : saisie rapide d'observations et dictée vocale ; actualisation du cache PWA.
+- **V1.3** : fiches élèves et historique des observations.
+- **V1.2** : import CSV avec détection/répartition par classe.
+- **V1.1** : import CSV avec sélection des colonnes, aperçu et affichage anonymisé.
