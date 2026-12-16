@@ -43,3 +43,14 @@ select{display:block;width:100%;margin-top:6px;border:1px solid #dce5de;border-r
 .quick-actions button{flex:1}
 .voice-status{font-size:10px;line-height:1.4;margin:7px 0 0}
 .quick-entry textarea{min-height:64px}
+
+
+/* V1.6 — notes individuelles depuis l'éditeur de séance */
+.session-notes-wrap{margin:14px 0;padding:14px;background:var(--soft,#f2f6f2);border:1px solid var(--line,#dfe7e1);border-radius:16px}
+.session-notes-wrap .panel-head{margin-bottom:10px}
+.session-notes-wrap h4{margin:0 0 4px}
+.session-student-notes{display:grid;gap:10px;max-height:300px;overflow:auto}
+.session-student-note{display:grid;gap:6px;padding:10px;background:var(--card,#fff);border:1px solid var(--line,#dfe7e1);border-radius:12px}
+.session-student-note strong{font-size:.95rem}
+.session-student-note textarea{width:100%;min-height:54px;resize:vertical}
+#sessionDialog{max-height:90vh;overflow:auto}

@@ -1,4 +1,4 @@
-# Carnet EPS — Version 1.5
+# Carnet EPS — Version 1.6
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -24,11 +24,12 @@ Le stockage local ne suffit pas, à lui seul, à garantir la conformité réglem
 ## Mise à jour
 Remplacez à la racine du dépôt les sept fichiers de l'archive : `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, `icon.svg` et `README.md`. Attendez la publication GitHub Pages, puis fermez et rouvrez l'application ou actualisez la page. N'effacez pas les données du site pour forcer la mise à jour : cela pourrait supprimer les données locales.
 
-## Périmètre de la V1.5
+## Périmètre de la V1.6
 Cette version comprend la gestion des classes/élèves, les observations individuelles, la saisie rapide et la dictée vocale. L'analyse IA, les appréciations de cycle et de semestre, ainsi que l'import/analyse des résultats Pronote ne sont pas encore intégrés.
 
 ## Historique
-- **V1.5** : correction de la gestion des résultats de dictée ; rattachement des observations rapides à une séance ; cache PWA V6.
+- **V1.6** : observations individuelles saisies depuis une séance et rattachées à l'élève, à la classe, au cycle et à la séance.
+- **V1.5** : amélioration du traitement des résultats de dictée ; rattachement des observations rapides à une séance ; cache PWA V6.
 - **V1.4** : saisie rapide d'observations et première dictée vocale.
 - **V1.3** : fiches élèves et historique des observations.
 - **V1.2** : import CSV avec détection/répartition par classe.
