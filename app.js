@@ -1,19 +1,19 @@
-const DB_NAME='carnet-eps-v1', DB_VERSION=3;
+const DB_NAME='carnet-eps-v1', DB_VERSION=4;
 let importRows=[], importHeaders=[], importFirstIndex=0, importLastIndex=1, importClassIndex=-1;
-let db, state={classes:[],students:[],observations:[],cycles:[],semesters:[],settings:{schoolYear:'2026-2027',cycleCount:5,sessionsPerCycle:9}}, selectedClassId=null, pendingImport=[], activeSession=null;
+let db, state={classes:[],students:[],observations:[],cycles:[],semesters:[],followups:[],settings:{schoolYear:'2026-2027',cycleCount:5,sessionsPerCycle:9}}, selectedClassId=null, pendingImport=[], activeSession=null;
 const $=id=>document.getElementById(id); const uid=()=>crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`;
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;['classes','students','observations','cycles','semesters','settings'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'});});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;['classes','students','observations','cycles','semesters','settings','followups'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'});});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
 function all(store){return new Promise((resolve,reject)=>{const r=db.transaction(store).objectStore(store).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function put(store,obj){return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(obj);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
 function del(store,id){return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(id);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error);});}
 async function load(){
-  [state.classes,state.students,state.observations,state.cycles,state.semesters]=await Promise.all(['classes','students','observations','cycles','semesters'].map(all));
+  [state.classes,state.students,state.observations,state.cycles,state.semesters,state.followups]=await Promise.all(['classes','students','observations','cycles','semesters','followups'].map(all));
   const s=await all('settings');if(s[0])state.settings={...state.settings,...s[0]};render();
 }
 async function saveSettings(){await put('settings',{id:'main',...state.settings});}
-function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===name));if(name==='classes')renderClasses();if(name==='planning')renderPlanning();}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===name));if(name==='classes')renderClasses();if(name==='planning')renderPlanning();if(name==='followups')renderFollowups();}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showView(t.dataset.view)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.goto)));
-function render(){renderDashboard();renderClasses();renderPlanning();$('schoolYear').value=state.settings.schoolYear||'';$('cycleCount').value=state.settings.cycleCount;$('sessionsPerCycle').value=state.settings.sessionsPerCycle;}
+function render(){renderDashboard();renderClasses();renderPlanning();renderFollowups();$('schoolYear').value=state.settings.schoolYear||'';$('cycleCount').value=state.settings.cycleCount;$('sessionsPerCycle').value=state.settings.sessionsPerCycle;}
 function renderDashboard(){ $('statClasses').textContent=state.classes.length;$('statStudents').textContent=state.students.length;$('statCycles').textContent=state.cycles.length||state.settings.cycleCount;$('statSessions').textContent=state.cycles.reduce((n,c)=>n+(c.sessions||[]).length,0)||state.settings.cycleCount*state.settings.sessionsPerCycle;const host=$('dashboardClasses');host.className='class-grid';host.innerHTML='';if(!state.classes.length){host.className='empty-state';host.textContent='Aucune classe pour le moment. Ajoute ta première classe pour commencer.';return;}state.classes.forEach(c=>{const b=document.createElement('button');b.className='class-card';b.innerHTML=`<strong>${esc(c.name)}</strong><span>${state.students.filter(s=>s.classId===c.id).length} élève(s) · ${esc(c.year||'Année non précisée')}</span>`;b.onclick=()=>{selectedClassId=c.id;showView('classes');renderClasses();};host.append(b);});}
 function surnameInitial(value=''){
   const clean=String(value||'').trim().replace(/\\.$/,'');
@@ -52,7 +52,106 @@ $('quickObservationForm').onsubmit=async e=>{
   renderClasses();
 };
 $('quickDictate').onclick=()=>startDictation($('quickText'),$('quickVoiceStatus'));
+renderClassCaptureTools(c,pupils,detail);
 $('addStudent').onclick=()=>openStudent();$('csvInput').onchange=e=>handleCSV(e.target.files[0]);$('deleteClass').onclick=async()=>{if(!confirm(`Supprimer ${c.name} et tous ses élèves ?`))return;for(const p of pupils){for(const o of state.observations.filter(x=>x.studentId===p.id))await del('observations',o.id);await del('students',p.id);}await del('classes',c.id);selectedClassId=null;await load();};$('renameClass').onclick=()=>openClass(c);detail.querySelectorAll('[data-remove-student]').forEach(b=>b.onclick=async()=>{const p=state.students.find(x=>x.id===b.dataset.removeStudent);if(confirm(`Retirer ${studentDisplay(p,pupils)} de cette classe ?`)){for(const o of state.observations.filter(x=>x.studentId===p.id))await del('observations',o.id);await del('students',p.id);await load();}});}
+
+function guessObservationType(text){
+  const t=String(text||'').toLocaleLowerCase('fr');
+  if(/respect|règle|cadre|écoute|interrompt|attitude|comportement|calme|conflit/.test(t))return 'Comportement';
+  if(/attentif|attention|concentr|dispers|consigne|écoute/.test(t))return 'Point à travailler';
+  if(/progrès|progresse|réussi|réussite|maîtrise|amélior|bravo|effort/.test(t))return 'Progression';
+  if(/participe|participation|engag|investi|motivé/.test(t))return 'Engagement';
+  if(/technique|placement|geste|coordination/.test(t))return 'Technique';
+  if(/tactique|stratég|choix de jeu/.test(t))return 'Tactique';
+  return 'Autre';
+}
+function normalizeSpeechName(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('fr').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function findNamedStudents(text,pupils){
+  const normalized=normalizeSpeechName(text), matches=[];
+  pupils.forEach(p=>{
+    const full=normalizeSpeechName(`${p.first} ${p.last}`);
+    const first=normalizeSpeechName(p.first);
+    [full,first].filter(Boolean).forEach(name=>{
+      const re=new RegExp(`(^| )(${name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})(?= |$)`,'g');
+      let m;while((m=re.exec(normalized))!==null){
+        const start=m.index+(m[1]?m[1].length:0);
+        matches.push({start,end:start+m[2].length,studentId:p.id,matched:name,ambiguous:pupils.filter(x=>normalizeSpeechName(x.first)===first).length>1&&name===first});
+      }
+    });
+  });
+  matches.sort((a,b)=>a.start-b.start||(b.end-b.start)-(a.end-a.start));
+  const chosen=[];
+  matches.forEach(m=>{if(!chosen.some(x=>m.start<x.end&&m.end>x.start))chosen.push(m);});
+  return chosen;
+}
+function renderClassCaptureTools(c,pupils,detail){
+  const panel=document.createElement('section');panel.className='panel-sub class-capture';
+  panel.innerHTML=`<div class="panel-head"><div><h4>Dictée de classe et classement automatique</h4><p class="muted">Parle naturellement en citant les prénoms. Les propositions seront vérifiées avant enregistrement.</p></div></div>
+  <label>Dictée générale<textarea id="classCaptureText" rows="3" placeholder="Ex. Lucas a bien respecté les consignes. Emma doit rester davantage concentrée…"></textarea></label>
+  <div class="observation-fields"><label>Date<input id="classCaptureDate" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label>Séance (facultatif)<select id="classCaptureSession"><option value="">Aucune séance</option>${state.cycles.flatMap(cy=>(cy.sessions||[]).map(s=>`<option value="${cy.id}|${s.id}">${esc(cy.name)} · ${esc(s.title||'Séance')}</option>`)).join('')}</select></label></div>
+  <div class="quick-actions"><button type="button" class="secondary" id="classCaptureDictate">🎙 Dicter la classe</button><button type="button" class="primary" id="classCaptureAnalyze">Analyser et répartir</button></div>
+  <p class="voice-status muted" id="classCaptureStatus">Aucune observation n'est enregistrée avant ta validation.</p>
+  <div id="classCaptureReview"></div>
+  <div class="roster-capture"><h4>Notes individuelles rapides</h4><p class="muted">Tu peux aussi dicter ou écrire directement à côté de chaque élève.</p><div id="rosterCaptureRows"></div></div>`;
+  detail.append(panel);
+  const rows=panel.querySelector('#rosterCaptureRows');
+  pupils.forEach(p=>{
+    const row=document.createElement('div');row.className='roster-note-row';
+    const name=document.createElement('strong');name.textContent=studentDisplay(p,pupils);
+    const area=document.createElement('textarea');area.rows=2;area.placeholder='Observation pour cet élève…';area.id=`rosterNote_${p.id}`;
+    const actions=document.createElement('div');actions.className='quick-actions';
+    const mic=document.createElement('button');mic.type='button';mic.className='secondary';mic.textContent='🎙 Dicter';
+    const status=document.createElement('span');status.className='voice-status muted';status.textContent='';
+    mic.onclick=()=>startDictation(area,status);
+    const save=document.createElement('button');save.type='button';save.className='mini-btn';save.textContent='Enregistrer';
+    save.onclick=async()=>{
+      const text=area.value.trim();if(!text){status.textContent='Saisis une observation avant de l’enregistrer.';return;}
+      await saveClassObservation(c,p.id,text,$('classCaptureDate').value,$('classCaptureSession').value,guessObservationType(text));
+      area.value='';status.textContent='Observation enregistrée.';await load();selectedClassId=c.id;renderClasses();
+    };
+    actions.append(mic,save,status);row.append(name,area,actions);rows.append(row);
+  });
+  const capture=$('classCaptureText'),status=$('classCaptureStatus'),review=$('classCaptureReview');
+  $('classCaptureDictate').onclick=()=>startDictation(capture,status);
+  $('classCaptureAnalyze').onclick=()=>{
+    const raw=capture.value.trim();if(!raw){status.textContent='Dicte ou saisis d’abord une observation.';return;}
+    const matches=findNamedStudents(raw,pupils), drafts=[];
+    if(!matches.length)drafts.push({text:raw,studentId:'',type:guessObservationType(raw)});
+    else{
+      if(matches[0].start>0){const lead=raw.slice(0,matches[0].start).trim();if(lead)drafts.push({text:lead,studentId:'',type:guessObservationType(lead)});}
+      matches.forEach((m,i)=>{
+        const next=matches[i+1]?.start??raw.length;
+        const segment=raw.slice(m.start,next).replace(new RegExp('^'+pupils.find(p=>p.id===m.studentId).first,'i'),'').trim().replace(/^[,;:. -]+/,'');
+        if(segment)drafts.push({text:segment,studentId:m.ambiguous?'':m.studentId,type:guessObservationType(segment),ambiguous:m.ambiguous});
+      });
+    }
+    review.innerHTML='<h4>Vérification avant enregistrement</h4><p class="muted">Vérifie chaque élève, chaque catégorie et le texte proposé.</p>';
+    drafts.forEach((d,i)=>{
+      const card=document.createElement('div');card.className='capture-draft';
+      const select=document.createElement('select');select.innerHTML='<option value="">À attribuer manuellement</option>'+pupils.map(p=>`<option value="${p.id}">${esc(studentDisplay(p,pupils))}</option>`).join('');select.value=d.studentId;
+      const type=document.createElement('select');['Réussite','Progression','Point à travailler','Engagement','Comportement','Technique','Tactique','Autre'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;type.append(o);});type.value=d.type;
+      const textArea=document.createElement('textarea');textArea.rows=2;textArea.value=d.text;
+      const label=document.createElement('label');label.textContent=d.ambiguous?'Prénom ambigu : choisis le bon élève':'Élève';label.append(select);
+      const typeLabel=document.createElement('label');typeLabel.textContent='Catégorie';typeLabel.append(type);
+      const textLabel=document.createElement('label');textLabel.textContent='Observation';textLabel.append(textArea);
+      card.append(label,typeLabel,textLabel);review.append(card);d.card={select,type,textArea};
+    });
+    const confirm=document.createElement('button');confirm.type='button';confirm.className='primary';confirm.textContent='Valider et enregistrer les observations';
+    confirm.onclick=async()=>{
+      const ready=drafts.filter(d=>d.card.select.value&&d.card.textArea.value.trim());
+      if(!ready.length){status.textContent='Aucune observation complète avec un élève attribué.';return;}
+      for(const d of ready)await saveClassObservation(c,d.card.select.value,d.card.textArea.value.trim(),$('classCaptureDate').value,$('classCaptureSession').value,d.card.type.value);
+      status.textContent=`${ready.length} observation(s) enregistrée(s).`;capture.value='';review.innerHTML='';await load();selectedClassId=c.id;renderClasses();
+    };
+    review.append(confirm);status.textContent=`${drafts.length} proposition(s) à vérifier. Rien n'est encore enregistré.`;
+  };
+}
+async function saveClassObservation(c,studentId,text,date,sessionValue,type){
+  const [cycleId,sessionId]=sessionValue?sessionValue.split('|'):['',''];
+  const cycle=state.cycles.find(x=>x.id===cycleId),session=cycle?.sessions?.find(x=>x.id===sessionId);
+  await put('observations',{id:uid(),studentId,classId:c.id,date:date||new Date().toISOString().slice(0,10),type,text,cycleId:cycle?.id||'',cycleName:cycle?.name||'',sessionId:session?.id||'',sessionName:session?.title||'',createdAt:new Date().toISOString(),source:'class-capture'});
+}
+
 let editingClass=null;function openClass(c=null){editingClass=c;$('classDialogTitle').textContent=c?'Modifier la classe':'Nouvelle classe';$('className').value=c?.name||'';$('classYear').value=c?.year||state.settings.schoolYear||'';$('classDialog').showModal();$('className').focus();}
 $('addClassBtn').onclick=$('quickAddClass').onclick=()=>openClass();$('classForm').onsubmit=async e=>{e.preventDefault();const obj={id:editingClass?.id||uid(),name:$('className').value.trim(),year:$('classYear').value.trim()};if(!obj.name)return;await put('classes',obj);selectedClassId=obj.id;$('classDialog').close();await load();};
 function openStudent(){ $('studentForm').reset();$('studentDialog').showModal();$('studentLast').focus();}$('saveStudentBtn').onclick=async e=>{e.preventDefault();const last=$('studentLast').value.trim(),first=$('studentFirst').value.trim();if(!last||!first)return;await put('students',{id:uid(),classId:selectedClassId,last,first,createdAt:new Date().toISOString()});$('studentDialog').close();await load();};
@@ -65,78 +164,46 @@ function startDictation(target,status){
     return;
   }
   if(status.dataset.listening==='true'){
-    status.dataset.stopRequested='true';
-    status.textContent="Arrêt de la dictée…";
     const active=status._recognition;
     if(active){try{active.stop();}catch(e){}}
     return;
   }
-
   const recognition=new SpeechRecognition();
   status._recognition=recognition;
   recognition.lang='fr-FR';
-  recognition.interimResults=true;
-  recognition.continuous=true;
+  recognition.interimResults=false;
+  recognition.continuous=false;
   recognition.maxAlternatives=1;
-
   const prefix=target.value.trim();
-  let finalParts=[];
-  let stopped=false;
-  const button=target.closest('form')?.querySelector('#quickDictate')||status.parentElement.querySelector('button');
-
-  const renderTranscript=(interimParts=[])=>{
-    // Rebuild from the complete result list on every event instead of appending
-    // each event: browsers may resend already-finalized results.
-    const normalizedFinal=[];
-    for(const part of finalParts){
-      const value=String(part||'').trim();
-      if(!value)continue;
-      const previous=normalizedFinal[normalizedFinal.length-1];
-      const key=value.toLocaleLowerCase('fr').replace(/\s+/g,' ').replace(/[.,!?;:]+$/,'');
-      const previousKey=previous?.toLocaleLowerCase('fr').replace(/\s+/g,' ').replace(/[.,!?;:]+$/,'');
-      if(key!==previousKey)normalizedFinal.push(value);
-    }
-    const interim=interimParts.map(x=>String(x||'').trim()).filter(Boolean);
-    target.value=[prefix,normalizedFinal.join(' '),interim.join(' ')].filter(Boolean).join(' ').trim();
-  };
-
-  status.textContent="Écoute en cours… Appuie sur « Arrêter la dictée » pour terminer.";
+  const button=target.closest('form')?.querySelector('#quickDictate')||target.parentElement?.querySelector('[data-dictate-target]')||status.parentElement.querySelector('button');
+  let accepted=false;
   status.dataset.listening='true';
-  status.dataset.stopRequested='false';
-  if(button){button.textContent='■ Arrêter la dictée';button.onclick=()=>{status.dataset.stopRequested='true';status.textContent="Arrêt de la dictée…";try{recognition.stop();}catch(e){}};}
-
+  status.textContent="Écoute en cours… Parle, puis attends la fin de la reconnaissance.";
+  if(button){button.textContent='■ Arrêter';button.onclick=()=>{try{recognition.stop();}catch(e){}};}
   recognition.onresult=e=>{
-    finalParts=[];
-    const interimParts=[];
-    for(let i=0;i<e.results.length;i++){
-      const result=e.results[i];
-      const transcript=result?.[0]?.transcript||'';
-      if(result.isFinal)finalParts.push(transcript);
-      else interimParts.push(transcript);
-    }
-    renderTranscript(interimParts);
+    if(accepted)return;
+    const result=e.results?.[e.resultIndex]||e.results?.[0];
+    const transcript=String(result?.[0]?.transcript||'').trim();
+    if(!transcript)return;
+    accepted=true;
+    const clean=s=>String(s||'').toLocaleLowerCase('fr').replace(/\s+/g,' ').replace(/[.,!?;:]+$/,'').trim();
+    // A final result is accepted only once. Exact duplicate of the existing ending is ignored.
+    const existing=clean(prefix), incoming=clean(transcript);
+    target.value=existing && (existing===incoming || existing.endsWith(' '+incoming)) ? prefix : [prefix,transcript].filter(Boolean).join(' ');
+    target.dispatchEvent(new Event('input',{bubbles:true}));
   };
   recognition.onerror=e=>{
-    const messages={
-      'not-allowed':"Autorise l'accès au microphone dans les paramètres du navigateur.",
-      'service-not-allowed':"Le service de reconnaissance vocale n'est pas autorisé.",
-      'no-speech':"Aucune parole détectée. Tu peux relancer la dictée.",
-      'audio-capture':"Aucun microphone n'a été détecté."
-    };
+    const messages={'not-allowed':"Autorise l'accès au microphone dans les paramètres du navigateur.",'service-not-allowed':"Le service de reconnaissance vocale n'est pas autorisé.",'no-speech':"Aucune parole détectée. Tu peux relancer la dictée.",'audio-capture':"Aucun microphone n'a été détecté."};
     status.textContent=messages[e.error]||`Dictée interrompue (${e.error}).`;
   };
   recognition.onend=()=>{
-    stopped=true;
-    renderTranscript([]);
-    status.dataset.listening='false';
-    status._recognition=null;
-    status.textContent="Dictée terminée. Relis et corrige le texte avant de l'enregistrer.";
+    status.dataset.listening='false';status._recognition=null;
     if(button){button.textContent='🎙 Dicter';button.onclick=()=>startDictation(target,status);}
+    if(accepted)status.textContent="Dictée terminée. Relis le texte avant de l'enregistrer.";
+    else if(!status.textContent.startsWith("Autorise")&&!status.textContent.startsWith("Aucune"))status.textContent="Aucun texte reconnu. Tu peux réessayer.";
   };
-  try{recognition.start();}
-  catch(err){
-    status.dataset.listening='false';
-    status._recognition=null;
+  try{recognition.start();}catch(err){
+    status.dataset.listening='false';status._recognition=null;
     status.textContent="Impossible de démarrer la dictée. Vérifie l'autorisation du microphone.";
     if(button){button.textContent='🎙 Dicter';button.onclick=()=>startDictation(target,status);}
   }
@@ -270,6 +337,42 @@ $('confirmImportBtn').onclick=async e=>{
   selectedClassId=firstClass?.id||selectedClassId;
   $('importDialog').close();$('backupStatus').textContent=`${created} classe(s) créée(s), ${added} élève(s) importé(s), ${skipped} doublon(s)/ligne(s) ignoré(s).`;await load();
 };
+
+// Fiches de suivi hebdomadaires — grille inspirée de la fiche papier fournie.
+const FOLLOWUP_DAYS=[['lun','Lundi'],['mar','Mardi'],['mer','Mercredi'],['jeu','Jeudi'],['ven','Vendredi']];
+const FOLLOWUP_SLOTS=['8h30–9h30','9h30–10h30','10h30–11h30','11h30–12h30','14h–15h','15h–16h','16h–17h'];
+let activeFollowupId=null;
+function mondayOf(date=new Date()){const d=new Date(date);d.setHours(12,0,0,0);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d.toISOString().slice(0,10);}
+function plusDays(date,n){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function renderFollowups(){
+ const list=$('followupList');if(!list)return;const sorted=[...state.followups].sort((a,b)=>(b.start||'').localeCompare(a.start||''));list.innerHTML='';
+ if(!sorted.length){list.className='class-list empty-state';list.textContent='Aucune fiche de suivi pour le moment.';}else{list.className='class-list';sorted.forEach(f=>{const p=state.students.find(x=>x.id===f.studentId);const c=state.classes.find(x=>x.id===f.classId);const b=document.createElement('button');b.className='class-row'+(activeFollowupId===f.id?' selected':'');b.innerHTML=`<span><strong>${esc(p?studentDisplay(p,state.students.filter(x=>x.classId===p.classId)):'Élève supprimé')}</strong><small>${esc(c?.name||'Classe')} · ${formatDate(f.start)} → ${formatDate(f.end)}</small></span><span>›</span>`;b.onclick=()=>openFollowup(f.id);list.append(b);});}
+}
+function openFollowup(id=null,template=null){
+ activeFollowupId=id;let f=template||state.followups.find(x=>x.id===id);
+ if(!f){const start=mondayOf();f={id:uid(),studentId:'',classId:'',start,end:plusDays(start,4),objectives:['Être sérieux et attentif','Respecter les autres et le cadre de la classe'],ratings:{},studentPositive:'',studentImprove:'',teacherReview:'',teacherImprove:'',parentSignature:''};}
+ const editor=$('followupEditor');const pupils=[...state.students].sort((a,b)=>a.first.localeCompare(b.first,'fr'));
+ const pupilOptions=pupils.map(p=>`<option value="${p.id}" ${f.studentId===p.id?'selected':''}>${esc(studentDisplay(p,state.students.filter(x=>x.classId===p.classId)))} — ${esc(state.classes.find(c=>c.id===p.classId)?.name||'')}</option>`).join('');
+ const cells=FOLLOWUP_DAYS.map(([day,label])=>`<th colspan="3">${label}</th>`).join('');
+ const sub=FOLLOWUP_DAYS.map(()=>'<th>Obj. 1</th><th>Obj. 2</th><th>Adulte</th>').join('');
+ const rows=FOLLOWUP_SLOTS.map((slot,si)=>`<tr><th>${slot}</th>${FOLLOWUP_DAYS.map(([day])=>{const key=day+'-'+si;const r=f.ratings?.[key]||{};return `<td><select class="rating-select" data-rating="${key}" data-objective="one"><option value="">—</option>${['A','B','C','D'].map(v=>`<option ${r.one===v?'selected':''}>${v}</option>`).join('')}</select></td><td><select class="rating-select" data-rating="${key}" data-objective="two"><option value="">—</option>${['A','B','C','D'].map(v=>`<option ${r.two===v?'selected':''}>${v}</option>`).join('')}</select></td><td><input class="adult-sign" data-sign="${key}" value="${esc(r.signature||'')}" aria-label="Signature adulte ${label} ${slot}" placeholder="—"></td>`;}).join('')}</tr>`).join('');
+ editor.innerHTML=`<div class="followup-editor-head"><div><p class="eyebrow">FICHE HEBDOMADAIRE</p><h3>${id?'Modifier la fiche':'Nouvelle fiche de suivi'}</h3></div>${id?'<div class="followup-head-actions"><button class="mini-btn" id="nextFollowup">Semaine suivante</button><button class="mini-btn" id="deleteFollowup">Supprimer</button></div>':''}</div>
+ <div class="followup-fields"><label>Élève<select id="fuStudent"><option value="">Choisir un élève</option>${pupilOptions}</select></label><label>Début de semaine<input type="date" id="fuStart" value="${f.start||''}"></label><label>Fin de semaine<input type="date" id="fuEnd" value="${f.end||''}"></label></div>
+ <div class="followup-objectives"><label>Objectif 1<input id="fuObj1" maxlength="120" value="${esc(f.objectives?.[0]||'')}" placeholder="Ex. Être sérieux et attentif"></label><label>Objectif 2<input id="fuObj2" maxlength="120" value="${esc(f.objectives?.[1]||'')}" placeholder="Ex. Respecter le cadre de la classe"></label></div>
+ <p class="muted small-text">Évaluation : <b>A</b> = très bien ou bien · <b>B</b> = partiellement atteint · <b>C</b> = fait des efforts · <b>D</b> = ne fait aucun effort. Laisse la case vide si le créneau n'a pas été évalué.</p>
+ <div class="followup-grid-wrap"><table class="followup-grid"><thead><tr><th rowspan="2">Horaire</th>${cells}</tr><tr>${sub}</tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="followup-review"><section><h4>Évaluation de la semaine par l'élève</h4><label>Points positifs<textarea id="fuStudentPositive" rows="3">${esc(f.studentPositive||'')}</textarea></label><label>Points encore à améliorer<textarea id="fuStudentImprove" rows="3">${esc(f.studentImprove||'')}</textarea></label></section><section><h4>Évaluation de la semaine par le professeur principal</h4><label>Bilan<textarea id="fuTeacherReview" rows="3">${esc(f.teacherReview||'')}</textarea></label><label>Points à améliorer et/ou à retravailler<textarea id="fuTeacherImprove" rows="3">${esc(f.teacherImprove||'')}</textarea></label></section><section><h4>Famille</h4><label>Signature des parents<textarea id="fuParentSignature" rows="3">${esc(f.parentSignature||'')}</textarea></label></section></div>
+ <div class="action-row"><button class="primary" id="saveFollowup">Enregistrer la fiche</button><button class="secondary" id="printFollowup">Imprimer / PDF</button></div><p id="fuStatus" class="status-text" aria-live="polite"></p>`;
+ $('fuStudent').value=f.studentId||'';
+ $('saveFollowup').onclick=async()=>{const studentId=$('fuStudent').value;const pupil=state.students.find(x=>x.id===studentId);if(!pupil){alert('Choisis un élève avant d’enregistrer.');return;}const start=$('fuStart').value,end=$('fuEnd').value;if(!start||!end||end<start){alert('Vérifie les dates de la semaine.');return;}const ratings={};document.querySelectorAll('[data-rating]').forEach(el=>{const k=el.dataset.rating;ratings[k]??={};ratings[k][el.dataset.objective]=el.value;});document.querySelectorAll('[data-sign]').forEach(el=>{const k=el.dataset.sign;ratings[k]??={};ratings[k].signature=el.value.trim();});const obj={...f,id:f.id,studentId,classId:pupil.classId,start,end,objectives:[$('fuObj1').value.trim(),$('fuObj2').value.trim()],ratings,studentPositive:$('fuStudentPositive').value.trim(),studentImprove:$('fuStudentImprove').value.trim(),teacherReview:$('fuTeacherReview').value.trim(),teacherImprove:$('fuTeacherImprove').value.trim(),parentSignature:$('fuParentSignature').value.trim(),updatedAt:new Date().toISOString()};if(!obj.objectives[0]&&!obj.objectives[1]){alert('Renseigne au moins un objectif.');return;}await put('followups',obj);activeFollowupId=obj.id;await load();openFollowup(obj.id);$('fuStatus').textContent='Fiche enregistrée sur cet appareil.';};
+ $('printFollowup').onclick=()=>printFollowup(f);
+ const nextBtn=$('nextFollowup');if(nextBtn)nextBtn.onclick=()=>{const start=plusDays(f.start,7);openFollowup(null,{id:uid(),studentId:f.studentId,classId:f.classId,start,end:plusDays(start,4),objectives:[...(f.objectives||[])],ratings:{},studentPositive:'',studentImprove:'',teacherReview:'',teacherImprove:'',parentSignature:''});};
+ const delBtn=$('deleteFollowup');if(delBtn)delBtn.onclick=async()=>{if(confirm('Supprimer définitivement cette fiche ?')){await del('followups',f.id);activeFollowupId=null;await load();}};
+ renderFollowups();
+}
+$('newFollowupBtn').onclick=()=>openFollowup();
+function printFollowup(fallback){const student=state.students.find(x=>x.id===$('fuStudent').value);if(!student){alert('Choisis un élève avant l’impression.');return;}const f={start:$('fuStart').value,end:$('fuEnd').value,objectives:[$('fuObj1').value,$('fuObj2').value],studentPositive:$('fuStudentPositive').value,studentImprove:$('fuStudentImprove').value,teacherReview:$('fuTeacherReview').value,teacherImprove:$('fuTeacherImprove').value,parentSignature:$('fuParentSignature').value};const ratings={};document.querySelectorAll('[data-rating]').forEach(el=>{const k=el.dataset.rating;ratings[k]??={};ratings[k][el.dataset.objective]=el.value;});document.querySelectorAll('[data-sign]').forEach(el=>{const k=el.dataset.sign;ratings[k]??={};ratings[k].signature=el.value;});const c=state.classes.find(x=>x.id===student.classId);const days=FOLLOWUP_DAYS.map(([d,l])=>`<th colspan="3">${l}</th>`).join('');const sub=FOLLOWUP_DAYS.map(()=>'<th>Obj.1</th><th>Obj.2</th><th>Adulte</th>').join('');const rows=FOLLOWUP_SLOTS.map((slot,i)=>`<tr><th>${slot}</th>${FOLLOWUP_DAYS.map(([d])=>{const r=ratings[d+'-'+i]||{};return `<td>${esc(r.one||'')}</td><td>${esc(r.two||'')}</td><td>${esc(r.signature||'')}</td>`;}).join('')}</tr>`).join('');const w=window.open('','_blank');if(!w){alert('Autorise la fenêtre d’impression dans ton navigateur.');return;}w.document.write(`<!doctype html><html lang="fr"><meta charset="utf-8"><title>Fiche de suivi</title><style>body{font:12px Arial;color:#222;margin:18px}h1{font-size:20px}table{border-collapse:collapse;width:100%;font-size:9px}th,td{border:1px solid #777;padding:5px;text-align:center}th:first-child{text-align:left}.objectives{margin:14px 0}.review{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:15px}.review section{border:1px solid #777;padding:8px;min-height:120px;white-space:pre-wrap}.muted{color:#555}@media print{button{display:none}}</style><h1>Fiche de suivi — ${esc(student.first)} ${esc(surnameInitial(student.last))}.</h1><p>${esc(c?.name||'')} · ${formatDate(f.start)} au ${formatDate(f.end)}</p><div class="objectives"><b>Objectif 1 :</b> ${esc(f.objectives[0])}<br><b>Objectif 2 :</b> ${esc(f.objectives[1])}</div><table><thead><tr><th rowspan="2">Horaire</th>${days}</tr><tr>${sub}</tr></thead><tbody>${rows}</tbody></table><p class="muted">A : très bien ou bien · B : partiellement atteint · C : fait des efforts · D : ne fait aucun effort</p><div class="review"><section><b>Bilan de l'élève — points positifs</b><br>${esc(f.studentPositive)}<br><br><b>À améliorer</b><br>${esc(f.studentImprove)}</section><section><b>Bilan du professeur principal</b><br>${esc(f.teacherReview)}<br><br><b>À retravailler</b><br>${esc(f.teacherImprove)}</section><section><b>Signature des parents</b><br>${esc(f.parentSignature)}</section></div><script>window.onload=()=>window.print()<\/script></html>`);w.document.close();}
+
 function renderPlanning(){const cycles=$('cycleList');cycles.innerHTML='';if(!state.cycles.length){cycles.className='empty-state';cycles.textContent='Aucun cycle créé. Tu peux ajouter tes cycles manuellement ou créer les cycles par défaut.';}else{cycles.className='cycle-list';state.cycles.forEach(c=>{const el=document.createElement('div');el.className='cycle-item';el.innerHTML=`<div class="cycle-top"><strong>${esc(c.name)}</strong><span><button class="mini-btn" data-add-session="${c.id}">+ Séance</button> <button class="mini-btn" data-delete-cycle="${c.id}">Supprimer</button></span></div><div class="session-list">${(c.sessions||[]).map((s,i)=>`<button class="session-row" data-session="${c.id}|${s.id}"><span>${s.date?new Date(s.date+'T12:00:00').toLocaleDateString('fr-FR')+' · ':''}${esc(s.title||`Séance ${i+1}`)}</span><small>${s.summary?'Résumé renseigné':'Ajouter un résumé'}　›</small></button>`).join('')||'<p class="muted">Aucune séance.</p>'}</div>`;cycles.append(el);});cycles.querySelectorAll('[data-add-session]').forEach(b=>b.onclick=()=>openSession(b.dataset.addSession));cycles.querySelectorAll('[data-delete-cycle]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer ce cycle et ses séances ?')){await del('cycles',b.dataset.deleteCycle);await load();}});cycles.querySelectorAll('[data-session]').forEach(b=>b.onclick=()=>{const [cid,sid]=b.dataset.session.split('|');openSession(cid,sid);});}
 const sem=$('semesterList');sem.innerHTML='';if(!state.semesters.length){sem.className='empty-state';sem.textContent='Aucun semestre défini.';}else{sem.className='semester-list';state.semesters.forEach(s=>{const d=document.createElement('div');d.className='semester-item';d.innerHTML=`<div class="cycle-top"><strong>${esc(s.name)}</strong><button class="mini-btn" data-delete-sem="${s.id}">Supprimer</button></div><p class="muted">${formatDate(s.start)} → ${formatDate(s.end)}</p>`;sem.append(d);});sem.querySelectorAll('[data-delete-sem]').forEach(b=>b.onclick=async()=>{if(confirm('Supprimer ce semestre ?')){await del('semesters',b.dataset.deleteSem);await load();}});}}
 $('savePlanning').onclick=async()=>{state.settings.schoolYear=$('schoolYear').value.trim();state.settings.cycleCount=Math.max(1,Number($('cycleCount').value)||5);state.settings.sessionsPerCycle=Math.max(1,Number($('sessionsPerCycle').value)||9);await saveSettings();if(!state.cycles.length&&confirm(`Créer ${state.settings.cycleCount} cycles et ${state.settings.sessionsPerCycle} séances par cycle ?`)){for(let i=1;i<=state.settings.cycleCount;i++){const sessions=Array.from({length:state.settings.sessionsPerCycle},(_,j)=>({id:uid(),title:`Séance ${j+1}`,date:'',summary:''}));await put('cycles',{id:uid(),name:`Cycle ${i}`,sessions});}}await load();};
@@ -277,9 +380,9 @@ $('addCycleBtn').onclick=()=>{$('cycleForm').reset();$('cycleSessions').value=st
 function openSession(cid,sid=null){const c=state.cycles.find(x=>x.id===cid);const s=c.sessions.find(x=>x.id===sid)||{id:uid(),title:`Séance ${c.sessions.length+1}`,date:'',summary:''};activeSession={cid,sid:sid||s.id};$('sessionDialogTitle').textContent=`${c.name} · séance`; $('sessionDate').value=s.date||'';$('sessionTitle').value=s.title||'';$('sessionSummary').value=s.summary||'';$('sessionDialog').showModal();}$('saveSessionBtn').onclick=async e=>{e.preventDefault();const c=state.cycles.find(x=>x.id===activeSession.cid);let s=c.sessions.find(x=>x.id===activeSession.sid);if(!s){s={id:activeSession.sid};c.sessions.push(s);}Object.assign(s,{date:$('sessionDate').value,title:$('sessionTitle').value.trim(),summary:$('sessionSummary').value.trim()});await put('cycles',c);$('sessionDialog').close();await load();};
 $('addSemesterBtn').onclick=()=>{$('semesterForm').reset();$('semesterDialog').showModal();};$('saveSemesterBtn').onclick=async e=>{e.preventDefault();const start=$('semesterStart').value,end=$('semesterEnd').value;if(!start||!end||end<start){alert('Vérifie les dates du semestre.');return;}await put('semesters',{id:uid(),name:$('semesterName').value.trim(),start,end});$('semesterDialog').close();await load();};
 function formatDate(v){return v?new Date(v+'T12:00:00').toLocaleDateString('fr-FR'):'Date non définie';}function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('exportBtn').onclick=async()=>{const data={app:'Carnet EPS',version:2,exportedAt:new Date().toISOString(),classes:state.classes,students:state.students,observations:state.observations,cycles:state.cycles,semesters:state.semesters,settings:state.settings};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`carnet-eps-sauvegarde-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);$('backupStatus').textContent='Sauvegarde exportée.';};
-$('restoreInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.app!=='Carnet EPS'||!Array.isArray(data.classes)||!Array.isArray(data.students))throw Error('Fichier non reconnu');if(!confirm('La restauration remplacera les données présentes sur cet appareil. Continuer ?'))return;for(const store of ['classes','students','observations','cycles','semesters','settings']){const tx=db.transaction(store,'readwrite');tx.objectStore(store).clear();await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}for(const [store,items] of Object.entries({classes:data.classes,students:data.students,observations:data.observations||[],cycles:data.cycles||[],semesters:data.semesters||[]}))for(const item of items)await put(store,item);state.settings=data.settings||state.settings;await saveSettings();await load();$('backupStatus').textContent='Sauvegarde restaurée.';}catch(err){alert('Impossible de restaurer ce fichier : '+err.message);}e.target.value='';};
-$('resetBtn').onclick=async()=>{if(!confirm('Effacer définitivement toutes les données de Carnet EPS sur cet appareil ?'))return;if(!confirm('Dernière confirmation : cette action est irréversible sans sauvegarde.'))return;for(const store of ['classes','students','observations','cycles','semesters','settings']){const tx=db.transaction(store,'readwrite');tx.objectStore(store).clear();await new Promise(res=>tx.oncomplete=res);}state={classes:[],students:[],observations:[],cycles:[],semesters:[],settings:{schoolYear:'2026-2027',cycleCount:5,sessionsPerCycle:9}};selectedClassId=null;await load();$('backupStatus').textContent='Toutes les données ont été effacées.';};
+$('exportBtn').onclick=async()=>{const data={app:'Carnet EPS',version:2,exportedAt:new Date().toISOString(),classes:state.classes,students:state.students,observations:state.observations,cycles:state.cycles,semesters:state.semesters,followups:state.followups,settings:state.settings};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`carnet-eps-sauvegarde-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);$('backupStatus').textContent='Sauvegarde exportée.';};
+$('restoreInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.app!=='Carnet EPS'||!Array.isArray(data.classes)||!Array.isArray(data.students))throw Error('Fichier non reconnu');if(!confirm('La restauration remplacera les données présentes sur cet appareil. Continuer ?'))return;for(const store of ['classes','students','observations','cycles','semesters','settings','followups']){const tx=db.transaction(store,'readwrite');tx.objectStore(store).clear();await new Promise((res,rej)=>{tx.oncomplete=res;tx.onerror=()=>rej(tx.error);});}for(const [store,items] of Object.entries({classes:data.classes,students:data.students,observations:data.observations||[],cycles:data.cycles||[],semesters:data.semesters||[],followups:data.followups||[]}))for(const item of items)await put(store,item);state.settings=data.settings||state.settings;await saveSettings();await load();$('backupStatus').textContent='Sauvegarde restaurée.';}catch(err){alert('Impossible de restaurer ce fichier : '+err.message);}e.target.value='';};
+$('resetBtn').onclick=async()=>{if(!confirm('Effacer définitivement toutes les données de Carnet EPS sur cet appareil ?'))return;if(!confirm('Dernière confirmation : cette action est irréversible sans sauvegarde.'))return;for(const store of ['classes','students','observations','cycles','semesters','settings','followups']){const tx=db.transaction(store,'readwrite');tx.objectStore(store).clear();await new Promise(res=>tx.oncomplete=res);}state={classes:[],students:[],observations:[],cycles:[],semesters:[],followups:[],settings:{schoolYear:'2026-2027',cycleCount:5,sessionsPerCycle:9}};selectedClassId=null;await load();$('backupStatus').textContent='Toutes les données ont été effacées.';};
 let installPrompt;$('installBtn').hidden=true;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').hidden=false;});$('installBtn').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').hidden=true;};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 (async()=>{try{db=await openDB();await load();}catch(e){alert('Le stockage local ne peut pas être initialisé dans ce navigateur.');console.error(e);}})();

@@ -1,4 +1,4 @@
-# Carnet EPS — Version 1.6
+# Carnet EPS — Version 1.7
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -10,6 +10,8 @@ Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 - Fiches individuelles et historique des observations.
 - Ajout et suppression d'observations.
 - Saisie rapide d'une observation depuis une classe, avec rattachement facultatif à une séance.
+- Trombinoscope de classe avec une zone de note et une dictée individuelle par élève ; enregistrement groupé et rattachement à une séance.
+- Proposition automatique de catégorie par mots-clés, à vérifier par l'enseignant.
 - Dictée vocale en français avec reconstruction des résultats pour limiter les répétitions.
 - Stockage local dans IndexedDB et fonctionnement PWA avec cache des ressources.
 
@@ -24,8 +26,10 @@ Le stockage local ne suffit pas, à lui seul, à garantir la conformité réglem
 ## Mise à jour
 Remplacez à la racine du dépôt les sept fichiers de l'archive : `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, `icon.svg` et `README.md`. Attendez la publication GitHub Pages, puis fermez et rouvrez l'application ou actualisez la page. N'effacez pas les données du site pour forcer la mise à jour : cela pourrait supprimer les données locales.
 
-## Périmètre de la V1.6
+## Périmètre de la V1.8
 Cette version comprend la gestion des classes/élèves, les observations individuelles, la saisie rapide et la dictée vocale. L'analyse IA, les appréciations de cycle et de semestre, ainsi que l'import/analyse des résultats Pronote ne sont pas encore intégrés.
+
+- **V1.8** : trombinoscope de saisie, dictée par élève, enregistrement groupé et catégorisation indicative par mots-clés.
 
 ## Historique
 - **V1.6** : observations individuelles saisies depuis une séance et rattachées à l'élève, à la classe, au cycle et à la séance.
@@ -34,3 +38,18 @@ Cette version comprend la gestion des classes/élèves, les observations individ
 - **V1.3** : fiches élèves et historique des observations.
 - **V1.2** : import CSV avec détection/répartition par classe.
 - **V1.1** : import CSV avec sélection des colonnes, aperçu et affichage anonymisé.
+
+
+## Version 1.8
+- Ajout du module « Fiches de suivi » : fiche hebdomadaire par élève, deux objectifs personnalisés, grille du lundi au vendredi sur sept créneaux, codes A/B/C/D, signatures/initiales des adultes et bilans de fin de semaine.
+- Historique des fiches, modification, suppression et impression/export PDF via la fonction d'impression du navigateur.
+- Les fiches sont stockées localement dans IndexedDB et incluses dans les sauvegardes JSON.
+- Migration IndexedDB version 4 : ajout du magasin `followups` sans suppression des données existantes.
+
+
+## V1.9 — Dictée et classement des observations
+- Dictée vocale en phrase unique, résultat final accepté une seule fois pour limiter les répétitions.
+- Zone de dictée générale dans une classe, avec propositions de répartition par élève.
+- Catégorisation indicative des observations, modifiable avant validation.
+- Saisie/dictée individuelle rapide à côté de chaque élève.
+- Aucune observation issue de la dictée générale n'est enregistrée sans validation explicite.

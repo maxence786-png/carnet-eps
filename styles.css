@@ -54,3 +54,28 @@ select{display:block;width:100%;margin-top:6px;border:1px solid #dce5de;border-r
 .session-student-note strong{font-size:.95rem}
 .session-student-note textarea{width:100%;min-height:54px;resize:vertical}
 #sessionDialog{max-height:90vh;overflow:auto}
+
+/* V1.7 — trombinoscope de saisie */
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:12px 0}
+.roster-card{display:grid;gap:8px;padding:12px;border:1px solid var(--line,#dfe7e1);border-radius:14px;background:var(--card,#fff)}
+.roster-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft,#eaf2ec);color:var(--green,#245b49);font-weight:800}
+.roster-card textarea{width:100%;min-height:76px;resize:vertical}
+.roster-card .quick-actions{align-items:center}
+
+
+/* V1.8 — fiches de suivi hebdomadaires */
+.followup-editor-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.followup-editor-head h3{margin:4px 0}.followup-fields,.followup-objectives{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.followup-objectives{grid-template-columns:1fr 1fr}.followup-fields label,.followup-objectives label,.followup-review label{font-size:12px;font-weight:650}.followup-grid-wrap{overflow:auto;max-width:100%;border:1px solid var(--line,#dfe7e1);border-radius:12px;margin:12px 0}.followup-grid{border-collapse:collapse;min-width:880px;width:100%;font-size:10px;background:#fff}.followup-grid th,.followup-grid td{border:1px solid #d5ddd7;padding:5px;text-align:center}.followup-grid thead th{background:#edf3ee;color:#294538}.followup-grid tbody th{text-align:left;white-space:nowrap;background:#f8faf8}.followup-grid select{min-width:46px;padding:5px;margin:0;font-weight:700}.followup-grid input{width:54px;padding:5px;margin:0;border:1px solid #dce5de;border-radius:6px;font-size:10px}.followup-review{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0}.followup-review section{border:1px solid var(--line,#dfe7e1);border-radius:12px;padding:12px;background:#fbfcfb}.followup-review h4{font-size:12px;margin:0 0 10px}.followup-review textarea{width:100%;resize:vertical;margin:5px 0 10px}.followup-review label{display:block}.followup-fields input,.followup-objectives input{width:100%;margin-top:5px}@media(max-width:700px){.followup-fields{grid-template-columns:1fr 1fr}.followup-review{grid-template-columns:1fr}.followup-objectives{grid-template-columns:1fr}}
+
+.followup-head-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* V1.9 — capture vocale et classement assisté */
+.class-capture{margin-top:18px;border-top:1px solid var(--border,#dce5df);padding-top:18px}
+.class-capture textarea,.capture-draft textarea{width:100%;box-sizing:border-box}
+.capture-draft{display:grid;gap:9px;padding:12px;margin:10px 0;border:1px solid var(--border,#dce5df);border-radius:12px;background:var(--surface,#fff)}
+.capture-draft label{display:grid;gap:5px;font-size:.9rem}
+.capture-draft select,.capture-draft textarea{width:100%;box-sizing:border-box}
+.roster-capture{margin-top:20px}
+.roster-note-row{display:grid;grid-template-columns:minmax(90px,130px) 1fr;gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--border,#dce5df)}
+.roster-note-row>strong{padding-top:8px}
+.roster-note-row .quick-actions{grid-column:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.roster-note-row{grid-template-columns:1fr}.roster-note-row .quick-actions{grid-column:1}}
