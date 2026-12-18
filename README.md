@@ -153,3 +153,17 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Aucun changement de schéma IndexedDB : les données des versions précédentes sont conservées.
 - Les documents imprimés sont générés localement dans le navigateur. Vérifier leur contenu et leur destinataire avant toute transmission.
 - Cache PWA renouvelé (V20).
+
+
+## V3.4 — lecture simplifiée du planning général
+
+- Nouvelle présentation de la répartition des classes, activités et collègues.
+- Choix d'un regroupement **par jour, par classe, par enseignant ou par activité**.
+- Tous les cycles sont affichés par défaut ; les filtres permettent ensuite de réduire l'affichage.
+- Recherche élargie aux classes, activités, collègues, jours, horaires et cycles.
+- Créneaux restructurés : horaire et semaine, classe, activité, cycle et enseignant sont visuellement séparés.
+- Compteur des affectations, classes et enseignants correspondant aux filtres.
+- Bouton de réinitialisation lorsque la recherche ne retourne aucun créneau.
+- Mise en page adaptée au téléphone et à la tablette.
+- Le planning source, les affectations et les données locales ne sont pas modifiés.
+- Cache PWA renouvelé (V21).
