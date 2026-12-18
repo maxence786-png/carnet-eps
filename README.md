@@ -1,4 +1,4 @@
-# Carnet EPS — Version 1.7
+# Carnet EPS — Version 2.1
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -61,3 +61,15 @@ Cette version comprend la gestion des classes/élèves, les observations individ
 - Ajout d'un champ distinct pour le bilan collectif, conservé dans l'historique de la classe sans être attribué à un élève.
 - Les propositions non attribuées ou les prénoms ambigus doivent être corrigés manuellement. La classification repose sur des règles locales simples, pas sur une IA distante.
 - Les données restent stockées dans IndexedDB sur l'appareil. Exporter une sauvegarde avant toute mise à jour importante.
+
+
+## Version 2.1 — ergonomie et lisibilité
+- Refonte visuelle pour améliorer la lisibilité sur téléphone et tablette : typographie agrandie, champs plus confortables, boutons plus faciles à toucher, hiérarchie visuelle renforcée.
+- Navigation conservée et rendue plus lisible, avec accès rapide aux onglets pendant le défilement.
+- Ajout d'une recherche instantanée dans la liste des classes.
+- Clarification du parcours de capture rapide : saisir/dicter, vérifier, puis enregistrer.
+- Aucune migration de base de données : les données V2.0 existantes restent dans les mêmes magasins IndexedDB.
+- Cache PWA renouvelé pour déclencher la mise à jour des fichiers.
+
+## Limites à garder en tête
+La détection de classe, des élèves et des catégories est une aide locale fondée sur des règles simples. Elle doit être vérifiée par l'enseignant et ne remplace pas son jugement. La dictée dépend du navigateur et peut nécessiter une connexion.
