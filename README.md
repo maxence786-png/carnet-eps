@@ -298,3 +298,13 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Chaque élève dispose d'une page distincte dans le document imprimable.
 - Les élèves sans aucune donnée dans les rubriques sélectionnées sur la période sont signalés et ignorés, afin d'éviter les pages vides.
 - Les mêmes filtres de rubriques et les mêmes règles de confidentialité que pour le bilan individuel sont appliqués.
+
+
+## Version 5.0 — Préparation d'appréciations EPS
+- Nouvelle page dédiée à la préparation d'une appréciation individuelle à partir des observations EPS, évaluations et fiches de suivi déjà enregistrées.
+- Sélection de l'élève, de la période et du format (développé, standard ou court).
+- Proposition modifiable, puis copie manuelle dans le bulletin ou l'outil institutionnel.
+- Les formulations sont construites localement à partir des données présentes ; aucune IA externe ni transmission de données nominatives.
+- Les éléments sources sont comptabilisés et rappelés pour faciliter la vérification.
+- Aucun jugement global, niveau automatique ou note n'est inventé : l'enseignant garde la responsabilité de la formulation finale.
+- Aucun changement de base de données ; les données existantes sont conservées.
