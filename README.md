@@ -221,3 +221,14 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Copie de l’objet, du corps ou de l’ensemble pour collage dans la messagerie intégrée NEO.
 - Aucun compte NEO, mot de passe, adresse de parent ou donnée d’élève n’est transmis à un service externe. Aucun envoi automatique n’est réalisé ; le choix du destinataire et la validation finale restent dans NEO.
 - Aucune migration IndexedDB : les données existantes sont conservées. Cache PWA renouvelé (V26).
+
+
+## V4.0 — suivi des communications avec les familles
+
+- Historique local des messages aux parents : brouillons, messages copiés pour NEO et messages marqués comme envoyés après confirmation manuelle.
+- Modèles de départ selon le motif : point général, progrès, investissement, comportement, situation à échanger et félicitations. Le texte reste modifiable et les observations restent les faits sources.
+- Filtres de l'historique par classe et état ; accès aux messages récents depuis la fiche individuelle.
+- Possibilité de copier l'objet, le texte ou l'ensemble ; l'application ne se connecte pas à NEO et n'effectue aucun envoi.
+- Migration IndexedDB V7 ajoutant le magasin parentMessages. Les données existantes sont conservées.
+- Les sauvegardes/restaurations incluent désormais les communications et le suivi disciplinaire.
+- Cache PWA renouvelé (V27).
