@@ -9,6 +9,7 @@ async function loadProgrammingSource(){
   renderMyTimetable();renderSourceDocument();
 }
 function allCycleRows(){return (PROGRAMMATION?.cycles||[]).flatMap(c=>c.records||[]);}
+function scheduleTimeOrder(value){const m=String(value||'').match(/(\\d{1,2})h(\\d{2})/i);return m?Number(m[1])*60+Number(m[2]):9999;}
 function renderMyTimetable(){
   const host=$('timetableList');if(!host||!PROGRAMMATION)return;
   const cy=$('timetableCycle')?.value||'all',day=$('timetableDay')?.value||'all',week=$('timetableWeek')?.value||'all';
@@ -64,7 +65,7 @@ function renderSourceDocument(){
   const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
   host.innerHTML=days.map(d=>{
     const items=rows.filter(x=>x.day===d);if(!items.length)return '';
-    return '<section class="source-day"><h4>'+d+'</h4>'+items.sort((a,b)=>a.time.localeCompare(b.time,'fr')||a.teacher.localeCompare(b.teacher,'fr')).map(x=>'<article class="source-slot"><div class="source-slot-head"><strong>'+esc(x.time)+' · '+esc(x.week)+'</strong><span>'+esc(x.teacher)+'</span></div><div class="source-slot-details"><b>'+esc(x.className)+'</b><span>'+esc(x.activity||'Activité non précisée')+'</span><em>Salle non attribuée dans la grille source</em></div></article>').join('')+'</section>';
+    return '<section class="source-day"><h4>'+d+'</h4>'+items.sort((a,b)=>scheduleTimeOrder(a.time)-scheduleTimeOrder(b.time)||a.teacher.localeCompare(b.teacher,'fr')).map(x=>'<article class="source-slot"><div class="source-slot-head"><strong>'+esc(x.time)+' · '+esc(x.week)+'</strong><span>'+esc(x.teacher)+'</span></div><div class="source-slot-details"><b>'+esc(x.className)+'</b><span>'+esc(x.activity||'Activité non précisée')+'</span><em>Salle non attribuée dans la grille source</em></div></article>').join('')+'</section>';
   }).join('')||'<p class="empty-state">Aucun créneau ne correspond aux filtres.</p>';
   $('sourceCount').textContent=rows.length+' affectation(s) affichée(s) sur '+allCycleRows().length+'.';
   renderGeneralEdt();renderConfiguration();renderTennis();
