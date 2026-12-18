@@ -257,3 +257,10 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Le statut « envoyé » conserve sa date réelle ; repasser en brouillon efface l'ancienne date d'envoi.
 - Copier le texte d'un brouillon existant actualise son état « copié pour NEO ».
 - Date du jour proposée automatiquement lors de l'ouverture du cahier de texte.
+
+
+## Version 4.4 — Liaison planning / cahier de texte
+- Depuis la fenêtre de saisie d'un créneau du planning, ouverture directe d'un brouillon de cahier de texte.
+- Préremplissage de la classe, de la date, de l'activité et des informations de créneau réellement présentes dans la programmation.
+- La passerelle ne crée pas de date calendaire artificielle et n'envoie rien dans Pronote.
+- Si la classe n'existe pas encore dans Carnet EPS, l'application demande de la créer avant de rattacher le brouillon.
