@@ -320,3 +320,12 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Les élèves sans données correspondantes sont signalés et ignorés, sans appréciation inventée.
 - Résultat groupé modifiable et copiable en une fois.
 - Les données restent locales ; aucune modification du schéma IndexedDB.
+
+
+## V5.2 — bilans de fin de cycle
+- Synthèse par classe et cycle des évaluations explicitement liées au cycle.
+- Comptage descriptif des niveaux par critère, sans moyenne ni classement automatique.
+- Restitution individuelle des résultats et observations associées.
+- Identification du nombre d'élèves sans données, sans leur attribuer de résultat.
+- Impression / PDF via la fenêtre d'impression du navigateur.
+- Traitement local uniquement, sans changement de base de données.
