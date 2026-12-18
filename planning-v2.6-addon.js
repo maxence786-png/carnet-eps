@@ -26,7 +26,7 @@ function renderMyTimetable(){
   const count=$('timetableCount');if(count)count.textContent=rows.length+' créneau(x) LEROUX affiché(s) · 5 cycles';
 }
 function openPlanningObservation(item){
-  activePlanningItem=item;
+  activePlanningItem=item;window.activePlanningItem=item;
   const cls=state.classes.find(c=>String(c.name||'').trim().toLocaleLowerCase('fr')===String(item.className||'').trim().toLocaleLowerCase('fr'));
   $('planningObsTitle').textContent=item.className+' · '+(item.activity||'Activité non précisée');
   $('planningObsMeta').textContent='Cycle '+item.cycle+' · '+item.day+' · '+item.time+' · '+item.week;
