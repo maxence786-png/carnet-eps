@@ -249,3 +249,11 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Recherche rapide par classe ou activité et filtres existants conservés.
 - Accès direct à la saisie des observations depuis chaque créneau.
 - Vue par cycle conservée en complément de la vue semaine.
+
+
+## Version 4.3 — Finitions des communications et du cahier de texte
+- Recherche dans l'historique des messages aux familles (objet, contenu, élève, classe).
+- Confirmation de l'envoi accessible depuis le brouillon après enregistrement, avec validation explicite.
+- Le statut « envoyé » conserve sa date réelle ; repasser en brouillon efface l'ancienne date d'envoi.
+- Copier le texte d'un brouillon existant actualise son état « copié pour NEO ».
+- Date du jour proposée automatiquement lors de l'ouverture du cahier de texte.
