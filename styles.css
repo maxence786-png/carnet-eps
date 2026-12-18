@@ -358,3 +358,24 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
 .dashboard-week-cta{font-size:10px;font-weight:800;color:#397455;white-space:nowrap}
 .dashboard-week-cta b{font-size:17px;margin-left:3px}
 @media(max-width:700px){.dashboard-week-schedule{grid-template-columns:1fr}.dashboard-week-row{grid-template-columns:67px minmax(0,1fr) auto;padding:12px 10px;gap:9px}}
+
+
+/* V2.9–V3.3 — parcours élève, suivi et bilans */
+.v29-profile{margin-top:20px;padding:17px;border:1px solid #dfe9e1;border-radius:15px;background:#fbfdfb}
+.v29-profile .panel-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.profile-actions{display:flex;gap:7px;flex-wrap:wrap}
+.v29-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 20px}
+.v29-summary span{display:flex;flex-direction:column;gap:3px;padding:11px;border:1px solid #e3ebe5;border-radius:11px;background:#fff}
+.v29-summary strong{font-size:20px;color:#24563e}.v29-summary small{font-size:11px;color:#718078}
+.v29-timeline{display:grid;gap:8px;margin:10px 0 18px}
+.v29-timeline-item{padding:11px 12px;border:1px solid #e4ebe5;border-left:3px solid #8eae96;border-radius:10px;background:#fff}
+.v29-timeline-item.evaluation{border-left-color:#7999b9}.v29-timeline-item.followup{border-left-color:#c3a16b}.v29-timeline-item.school{border-left-color:#a89ac4}
+.v29-timeline-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+.v29-timeline-meta strong{color:#315b45}.v29-timeline-meta time,.v29-timeline-item small{font-size:10px;color:#78867d}
+.v29-timeline-item p{margin:7px 0 3px;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.v29-cycle-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.v29-cycle-links>div{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid #e5ece6;border-radius:10px;background:#fff}
+.v29-cycle-links strong{font-size:12px}.v29-cycle-links small{font-size:10px;color:#718078}
+.v30-followup-overview{margin:0 0 14px;padding:12px;border-radius:12px}
+.v30-followup-overview p{margin:5px 0 0;font-size:12px}
+@media(max-width:600px){.v29-profile{padding:12px}.v29-summary{gap:6px}.v29-summary span{padding:9px}.v29-summary strong{font-size:18px}.v29-cycle-links{grid-template-columns:1fr}.profile-actions{width:100%}.profile-actions button{flex:1}}
