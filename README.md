@@ -1,4 +1,4 @@
-# Carnet EPS — Version 4.5
+# Carnet EPS — Version 4.6
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -273,3 +273,8 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Aperçu à relire et impression / export PDF via le navigateur.
 - Le bilan est factuel : aucun niveau global, moyenne ou jugement automatique n'est calculé.
 - Aucune donnée élève n'est transmise à un service externe.
+
+
+## Version 4.6 — Accès direct depuis la fiche élève
+- Ajout d'un raccourci « Préparer le bilan individuel » dans chaque fiche élève.
+- La classe et l'élève sont préselectionnés dans la page Bilans élèves ; la période et les rubriques restent modifiables avant génération.
