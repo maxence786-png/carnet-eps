@@ -60,14 +60,34 @@ $('planningObsSave').onclick=async()=>{
 function renderSourceDocument(){
   if(!PROGRAMMATION)return;
   const host=$('sourceSchedule');if(!host)return;
-  const cy=$('sourceCycle')?.value||'1',day=$('sourceDay')?.value||'all',week=$('sourceWeek')?.value||'all',teacher=$('sourceTeacher')?.value||'all',q=($('sourceSearch')?.value||'').trim().toLocaleLowerCase('fr');
-  const rows=allCycleRows().filter(x=>(cy==='all'||String(x.cycle)===cy)&&(day==='all'||x.day===day)&&(week==='all'||x.week===week)&&(teacher==='all'||x.teacher===teacher)&&(!q||[x.teacher,x.className,x.activity,x.day,x.time].join(' ').toLocaleLowerCase('fr').includes(q)));
+  const cy=$('sourceCycle')?.value||'all',day=$('sourceDay')?.value||'all',week=$('sourceWeek')?.value||'all',teacher=$('sourceTeacher')?.value||'all',q=($('sourceSearch')?.value||'').trim().toLocaleLowerCase('fr');
+  const mode=$('sourceDisplayMode')?.value||'day';
+  const all=allCycleRows();
+  const rows=all.filter(x=>(cy==='all'||String(x.cycle)===cy)&&(day==='all'||x.day===day)&&(week==='all'||x.week===week)&&(teacher==='all'||x.teacher===teacher)&&(!q||[x.teacher,x.className,x.activity,x.day,x.time,x.week,'cycle '+x.cycle].join(' ').toLocaleLowerCase('fr').includes(q)));
   const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
-  host.innerHTML=days.map(d=>{
-    const items=rows.filter(x=>x.day===d);if(!items.length)return '';
-    return '<section class="source-day"><h4>'+d+'</h4>'+items.sort((a,b)=>scheduleTimeOrder(a.time)-scheduleTimeOrder(b.time)||a.teacher.localeCompare(b.teacher,'fr')).map(x=>'<article class="source-slot"><div class="source-slot-head"><strong>'+esc(x.time)+' · '+esc(x.week)+'</strong><span>'+esc(x.teacher)+'</span></div><div class="source-slot-details"><b>'+esc(x.className)+'</b><span>'+esc(x.activity||'Activité non précisée')+'</span><em>Salle non attribuée dans la grille source</em></div></article>').join('')+'</section>';
-  }).join('')||'<p class="empty-state">Aucun créneau ne correspond aux filtres.</p>';
-  $('sourceCount').textContent=rows.length+' affectation(s) affichée(s) sur '+allCycleRows().length+'.';
+  const order=(a,b)=>scheduleTimeOrder(a.time)-scheduleTimeOrder(b.time)||String(a.className).localeCompare(String(b.className),'fr');
+  const safe=v=>esc(v||'—');
+  const slot=x=>'<article class="program-slot"><div class="program-slot-time"><strong>'+safe(x.time)+'</strong><span>'+safe(x.week)+'</span></div><div class="program-slot-main"><strong class="program-class">'+safe(x.className)+'</strong><span class="program-activity">'+safe(x.activity||'Activité non précisée')+'</span><div class="program-slot-meta"><span>Cycle '+safe(x.cycle)+'</span><span>'+safe(x.teacher)+'</span></div></div></article>';
+  const grouped={};
+  if(mode==='day'){
+    days.forEach(d=>{const a=rows.filter(x=>x.day===d).sort(order);if(a.length)grouped[d]=a;});
+  }else if(mode==='class'){
+    rows.forEach(x=>(grouped[x.className||'Classe non précisée']=grouped[x.className||'Classe non précisée']||[]).push(x));
+  }else if(mode==='teacher'){
+    rows.forEach(x=>(grouped[x.teacher||'Enseignant non précisé']=grouped[x.teacher||'Enseignant non précisé']||[]).push(x));
+  }else{
+    rows.forEach(x=>(grouped[x.activity||'Activité non précisée']=grouped[x.activity||'Activité non précisée']||[]).push(x));
+  }
+  const keys=Object.keys(grouped).sort((a,b)=>mode==='day'?days.indexOf(a)-days.indexOf(b):a.localeCompare(b,'fr'));
+  host.innerHTML=keys.length?'<div class="program-groups">'+keys.map(key=>{
+    const items=grouped[key].sort((a,b)=>mode==='day'?order(a,b):days.indexOf(a.day)-days.indexOf(b.day)||order(a,b));
+    const sub=mode==='day'?items.length+' créneau(x)':mode==='class'?items.length+' affectation(s)':mode==='teacher'?items.length+' affectation(s)':items.length+' créneau(x)';
+    return '<section class="program-group"><header class="program-group-head"><div><h4>'+safe(key)+'</h4><small>'+sub+'</small></div><span class="program-group-count">'+items.length+'</span></header><div class="program-group-list">'+items.map(x=>mode==='day'?slot(x):'<article class="program-slot program-slot-wide"><div class="program-slot-context"><strong>'+safe(x.day)+' · '+safe(x.time)+'</strong><span>'+safe(x.week)+'</span></div><div class="program-slot-main"><strong class="program-class">'+safe(x.className)+'</strong><span class="program-activity">'+safe(x.activity||'Activité non précisée')+'</span><div class="program-slot-meta"><span>Cycle '+safe(x.cycle)+'</span><span>'+safe(x.teacher)+'</span></div></div></article>').join('')+'</div></section>';
+  }).join('')+'</div>':'<div class="program-empty"><strong>Aucun créneau trouvé</strong><p>Essaie d’élargir les filtres ou de modifier ta recherche.</p><button type="button" class="secondary mini-btn" id="sourceResetFilters">Réinitialiser les filtres</button></div>';
+  $('sourceCount').textContent=rows.length+' affectation(s) affichée(s) sur '+all.length+' · '+new Set(rows.map(x=>x.className)).size+' classe(s) · '+new Set(rows.map(x=>x.teacher)).size+' enseignant(s)';
+  $('sourceSchedule').querySelector('#sourceResetFilters')?.addEventListener('click',()=>{
+    $('sourceCycle').value='all';$('sourceDay').value='all';$('sourceWeek').value='all';$('sourceTeacher').value='all';$('sourceSearch').value='';renderSourceDocument();
+  });
   renderGeneralEdt();renderConfiguration();renderTennis();
 }
 function renderGeneralEdt(){
@@ -89,7 +109,7 @@ function renderTennis(){
   host.innerHTML=rows.length?'<div class="source-table-wrap"><table class="source-table"><thead><tr><th>Jour / date</th><th>Horaire</th><th>Semaine</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.day)+'</td><td>'+esc(x.time)+'</td><td>'+esc(x.week)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">Aucun créneau de tennis renseigné.</p>';
 }
 ['timetableCycle','timetableDay','timetableWeek'].forEach(id=>$(id)?.addEventListener('change',renderMyTimetable));
-['sourceCycle','sourceDay','sourceWeek','sourceTeacher'].forEach(id=>$(id)?.addEventListener('change',renderSourceDocument));
+['sourceCycle','sourceDay','sourceWeek','sourceTeacher','sourceDisplayMode'].forEach(id=>$(id)?.addEventListener('change',renderSourceDocument));
 $('sourceSearch')?.addEventListener('input',renderSourceDocument);
 const _showViewV26=showView;
 showView=function(name){_showViewV26(name);if(name==='timetable')renderMyTimetable();if(name==='sourceDoc')renderSourceDocument();};
