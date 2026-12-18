@@ -9,7 +9,7 @@ async function loadProgrammingSource(){
   renderMyTimetable();renderSourceDocument();
 }
 function allCycleRows(){return (PROGRAMMATION?.cycles||[]).flatMap(c=>c.records||[]);}
-function scheduleTimeOrder(value){const m=String(value||'').match(/(\\d{1,2})h(\\d{2})/i);return m?Number(m[1])*60+Number(m[2]):9999;}
+function scheduleTimeOrder(value){const m=String(value||'').match(/(\d{1,2})h(\d{2})/i);return m?Number(m[1])*60+Number(m[2]):9999;}
 function renderMyTimetable(){
   const host=$('timetableList');if(!host||!PROGRAMMATION)return;
   const cy=$('timetableCycle')?.value||'all',day=$('timetableDay')?.value||'all',week=$('timetableWeek')?.value||'all';
