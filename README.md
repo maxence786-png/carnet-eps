@@ -211,3 +211,13 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Correction de la normalisation des accents et des expressions de reconnaissance dans la dictée du suivi éducatif.
 - Aucune nouvelle migration IndexedDB : les données V3.7 sont conservées.
 - Cache PWA renouvelé (V25).
+
+
+## V3.9 — préparation de messages aux familles
+
+- Nouvel onglet « Messages aux parents », également accessible depuis la fiche individuelle.
+- Sélection d’un élève puis des observations à intégrer ; les trois plus récentes sont présélectionnées.
+- Génération locale d’un objet et d’un texte modifiables, avec formule d’appel et signature personnalisables.
+- Copie de l’objet, du corps ou de l’ensemble pour collage dans la messagerie intégrée NEO.
+- Aucun compte NEO, mot de passe, adresse de parent ou donnée d’élève n’est transmis à un service externe. Aucun envoi automatique n’est réalisé ; le choix du destinataire et la validation finale restent dans NEO.
+- Aucune migration IndexedDB : les données existantes sont conservées. Cache PWA renouvelé (V26).
