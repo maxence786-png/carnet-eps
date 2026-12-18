@@ -232,3 +232,12 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Migration IndexedDB V7 ajoutant le magasin parentMessages. Les données existantes sont conservées.
 - Les sauvegardes/restaurations incluent désormais les communications et le suivi disciplinaire.
 - Cache PWA renouvelé (V27).
+
+
+## Version 4.1 — Cahier de texte
+- Préparation de textes de cahier de texte par classe et par date, avec titre, objectifs, contenu, bilan et suite de séance.
+- Proposition facultative du bilan collectif déjà saisi pour la classe et la date.
+- Exclusion systématique des observations individuelles de la génération automatique du cahier de texte.
+- Brouillons conservés localement, modifiables, recherchables, copiables dans Pronote ou exportables en fichier texte.
+- Aucun accès automatique à Pronote et aucun envoi distant.
+- Sauvegarde/restauration étendue aux brouillons du cahier de texte (IndexedDB version 8).
