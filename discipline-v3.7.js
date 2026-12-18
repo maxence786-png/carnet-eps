@@ -31,7 +31,7 @@ function fields(){
  document.querySelectorAll('.discipline-reminder-field').forEach(x=>x.hidden=t!=='mot');
  document.querySelectorAll('.discipline-end-field').forEach(x=>x.hidden=t!=='exclusion');
 }
-function dueDate(r){return r.type==='mot'?(r.reminderDate||''):r.date||'';}
+function dueDate(r){return r.type==='mot'?(r.reminderDate||''):r.type==='colle'?(r.date||''):'';}
 function card(r){
  const p=state.students.find(x=>x.id===r.studentId),c=state.classes.find(x=>x.id===r.classId),d=dueDate(r);
  const late=r.status!=='done'&&d&&d<today();
@@ -56,7 +56,7 @@ function edit(id){
 function renderDiscipline(){
  if(!$('disciplineHistory'))return;fill();
  const records=[...(state.disciplineRecords||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
- const upcoming=records.filter(r=>r.status!=='done'&&dueDate(r)>=today()).sort((a,b)=>dueDate(a).localeCompare(dueDate(b))||(a.time||'').localeCompare(b.time||''));
+ const upcoming=records.filter(r=>r.status!=='done'&&dueDate(r)).sort((a,b)=>dueDate(a).localeCompare(dueDate(b))||(a.time||'').localeCompare(b.time||''));
  const up=$('disciplineUpcoming');up.innerHTML=upcoming.length?upcoming.map(card).join(''):'<div class="discipline-empty">Aucune échéance à venir.</div>';bind(up);
  const type=$('disciplineFilterType').value,cls=$('disciplineFilterClass').value,st=$('disciplineFilterStatus').value,q=$('disciplineSearch').value.toLocaleLowerCase('fr');
  const rows=records.filter(r=>{
@@ -92,4 +92,5 @@ $('disciplineForm').onsubmit=async e=>{
 };
 $('disciplineFilterType').onchange=renderDiscipline;$('disciplineFilterClass').onchange=renderDiscipline;$('disciplineFilterStatus').onchange=renderDiscipline;$('disciplineSearch').oninput=renderDiscipline;
 reset();
+window.renderDiscipline=renderDiscipline;
 })();
