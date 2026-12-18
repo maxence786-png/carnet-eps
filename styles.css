@@ -534,3 +534,9 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
 /* V4.9 — bilans individuels groupés */
 .report-batch-page{padding-bottom:18px}.report-batch-page+.report-batch-page{border-top:3px dashed #dce7de;padding-top:22px;margin-top:22px}
 @media print{.report-batch-page+.report-batch-page{break-before:page;page-break-before:always;border:0;padding-top:0;margin-top:0}}
+
+/* V5.0 — préparation d'appréciations EPS */
+#appreciationText{min-height:150px;line-height:1.6;font-size:13px}
+#appreciations .panel>label{max-width:520px}
+#appreciations .panel-head{align-items:center}
+@media(max-width:600px){#appreciations .observation-fields{grid-template-columns:1fr}}
