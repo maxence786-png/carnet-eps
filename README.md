@@ -1,4 +1,4 @@
-# Carnet EPS — Version 4.9
+# Carnet EPS — Version 5.1
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -308,3 +308,15 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Les éléments sources sont comptabilisés et rappelés pour faciliter la vérification.
 - Aucun jugement global, niveau automatique ou note n'est inventé : l'enseignant garde la responsabilité de la formulation finale.
 - Aucun changement de base de données ; les données existantes sont conservées.
+
+
+## V5.0 — appréciations EPS
+- Préparation d'une appréciation individuelle à partir des observations, évaluations et fiches de suivi locales.
+- Formats court, standard et développé ; texte modifiable et copiable.
+- Aucune transmission à une IA externe.
+
+## V5.1 — appréciations groupées
+- Génération d'une proposition par élève d'une classe pour une période donnée.
+- Les élèves sans données correspondantes sont signalés et ignorés, sans appréciation inventée.
+- Résultat groupé modifiable et copiable en une fois.
+- Les données restent locales ; aucune modification du schéma IndexedDB.
