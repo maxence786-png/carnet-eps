@@ -72,7 +72,28 @@ function render(){
 }
 $('appreciationClass').addEventListener('change',()=>{fillStudents();invalidate();});
 ['appreciationStudent','appreciationStart','appreciationEnd','appreciationStyle'].forEach(id=>$(id).addEventListener('change',invalidate));
-$('appreciationGenerate').onclick=generate;$('appreciationCopy').onclick=copy;
+async function generateBatch(){
+ const classId=$('appreciationClass').value,start=$('appreciationStart').value,end=$('appreciationEnd').value;
+ const pupils=state.students.filter(p=>p.classId===classId).sort((a,b)=>a.first.localeCompare(b.first,'fr')||a.last.localeCompare(b.last,'fr'));
+ if(!classId||!start||!end||end<start){$('appreciationBatchStatus').textContent='Choisis une classe et une période valide.';return;}
+ if(!pupils.length){$('appreciationBatchStatus').textContent='Aucun élève dans cette classe.';return;}
+ const select=$('appreciationStudent'),oldStudent=select.value,oldText=$('appreciationText').value;
+ const blocks=[];let skipped=0;
+ for(const p of pupils){
+  select.value=p.id;generate();
+  if(generated&&$('appreciationText').value.trim())blocks.push(studentDisplay(p,pupils)+'\n'+$('appreciationText').value.trim());
+  else skipped++;
+ }
+ select.value=oldStudent;$('appreciationText').value=oldText;generated=false;
+ $('appreciationBatchText').value=blocks.join('\n\n'+'—'.repeat(24)+'\n\n');
+ $('appreciationBatchStatus').textContent=blocks.length+' appréciation(s) préparée(s) · '+skipped+' élève(s) sans élément sur la période. Relis et personnalise chaque texte avant utilisation.';
+}
+async function copyBatch(){
+ const area=$('appreciationBatchText');if(!area.value.trim())return;
+ try{await navigator.clipboard.writeText(area.value);}catch(e){area.focus();area.select();document.execCommand('copy');}
+ $('appreciationBatchStatus').textContent='Toutes les appréciations ont été copiées.';
+}
+$('appreciationGenerate').onclick=generate;$('appreciationCopy').onclick=copy;$('appreciationGenerateBatch').onclick=generateBatch;$('appreciationCopyBatch').onclick=copyBatch;
 const oldShow=window.showView;window.showView=function(name){if(typeof oldShow==='function')oldShow(name);if(name==='appreciations')render();};
 const oldRender=window.render;window.render=function(){if(typeof oldRender==='function')oldRender();render();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
