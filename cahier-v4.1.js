@@ -52,6 +52,7 @@ async function copyText(value){
 async function copyEntry(id){const x=state.cahierEntries.find(v=>v.id===id);if(x)$('cahierStatus').textContent=await copyText(x.text)?'Texte copié. Tu peux le coller dans Pronote.':'Copie impossible dans ce navigateur.';}
 function renderCahier(){
  if(!$('cahierClass'))return;
+ if(!$('cahierDate').value)$('cahierDate').value=today();
  fillClasses();
  const f=$('cahierFilterClass'),old=f.value;f.innerHTML='<option value="">Toutes les classes</option>'+state.classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');if(state.classes.some(c=>c.id===old))f.value=old;
  renderHistory();
