@@ -343,3 +343,18 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
  .timetable-card .timetable-room{grid-row:4}
  .timetable-card .timetable-action{grid-row:5;white-space:normal}
 }
+
+
+/* V2.8 — tableau de bord opérationnel */
+.dashboard-week-panel{border:1px solid #dce9df;background:linear-gradient(145deg,#fff 0%,#f8fcf8 100%)}
+.dashboard-week-schedule{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dashboard-week-row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid #e3ebe5;border-radius:13px;background:#fff;text-align:left;color:#294438;cursor:pointer;min-width:0}
+.dashboard-week-row:hover{border-color:#b7d1bd;background:#f8fcf8;box-shadow:0 4px 13px #173b320c}
+.dashboard-week-date strong,.dashboard-week-date small,.dashboard-week-info strong,.dashboard-week-info small{display:block}
+.dashboard-week-date strong{font-size:12px;color:#24563e}
+.dashboard-week-date small,.dashboard-week-info small{font-size:10px;color:#75867a;margin-top:4px}
+.dashboard-week-info{min-width:0}
+.dashboard-week-info strong{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.dashboard-week-cta{font-size:10px;font-weight:800;color:#397455;white-space:nowrap}
+.dashboard-week-cta b{font-size:17px;margin-left:3px}
+@media(max-width:700px){.dashboard-week-schedule{grid-template-columns:1fr}.dashboard-week-row{grid-template-columns:67px minmax(0,1fr) auto;padding:12px 10px;gap:9px}}
