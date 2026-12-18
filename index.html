@@ -11,7 +11,7 @@
   <main>
     <section class="welcome"><div><p class="eyebrow">ESPACE PERSONNEL</p><h1>Bonjour !</h1><p class="muted">Tout ton suivi pédagogique, tes séances et tes outils au même endroit.</p></div><div class="offline-pill"><span></span> Données sur cet appareil</div></section>
     <nav class="tabs" aria-label="Navigation principale">
-      <button class="tab active" data-view="dashboard">Accueil</button><button class="tab" data-view="classes">Classes & élèves</button><button class="tab" data-view="observations">Observations</button><button class="tab" data-view="discipline">Mots & incidents</button><button class="tab" data-view="parentMessages">Messages aux parents</button><button class="tab" data-view="cahier">Cahier de texte</button><button class="tab" data-view="timetable">Mon planning</button><button class="tab" data-view="sourceDoc">Document de programmation</button><button class="tab" data-view="planning">Cycles & séances</button><button class="tab" data-view="evaluations">Évaluations</button><button class="tab" data-view="school">Suivi scolaire</button><button class="tab" data-view="followups">Fiches de suivi</button><button class="tab" data-view="reports">Bilans élèves</button><button class="tab" data-view="settings">Données</button>
+      <button class="tab active" data-view="dashboard">Accueil</button><button class="tab" data-view="classes">Classes & élèves</button><button class="tab" data-view="observations">Observations</button><button class="tab" data-view="discipline">Mots & incidents</button><button class="tab" data-view="parentMessages">Messages aux parents</button><button class="tab" data-view="cahier">Cahier de texte</button><button class="tab" data-view="timetable">Mon planning</button><button class="tab" data-view="sourceDoc">Document de programmation</button><button class="tab" data-view="planning">Cycles & séances</button><button class="tab" data-view="evaluations">Évaluations</button><button class="tab" data-view="school">Suivi scolaire</button><button class="tab" data-view="followups">Fiches de suivi</button><button class="tab" data-view="reports">Bilans élèves</button><button class="tab" data-view="appreciations">Appréciations EPS</button><button class="tab" data-view="settings">Données</button>
     </nav>
     <section id="dashboard" class="view active">
       <div class="section-heading"><div><p class="eyebrow">VUE D'ENSEMBLE</p><h2>Mon espace EPS</h2></div><button class="primary" id="quickAddClass">+ Ajouter une classe</button></div>
@@ -127,7 +127,25 @@
       <div class="notice"><strong>Suivi hebdomadaire</strong><p>Une fiche par élève et par semaine, avec deux objectifs personnalisés, une grille quotidienne et un bilan partagé. Les codes A, B, C et D reprennent ta fiche papier.</p></div>
       <div class="two-col"><aside class="panel"><div class="panel-head"><h3>Historique des fiches</h3></div><div id="followupList" class="class-list empty-state">Aucune fiche de suivi pour le moment.</div></aside><div class="panel" id="followupEditor"><div class="empty-placeholder"><div class="placeholder-icon">✓</div><h3>Créer ou sélectionner une fiche</h3><p class="muted">Les fiches enregistrées apparaîtront ici.</p></div></div></div>
     </section>
-        <section id="reports" class="view">
+        <section id="appreciations" class="view">
+      <div class="section-heading"><div><p class="eyebrow">COMMUNICATION PÉDAGOGIQUE</p><h2>Préparer une appréciation EPS</h2><p class="muted">Une proposition structurée à partir des observations et évaluations déjà saisies.</p></div></div>
+      <div class="notice"><strong>Une aide à la rédaction, pas une décision automatique</strong><p>Le texte est assemblé localement à partir des éléments sélectionnés. Aucune IA externe n'est utilisée. Vérifie les faits, le ton et la pertinence de chaque phrase avant de reprendre l'appréciation dans un bulletin ou un outil institutionnel.</p></div>
+      <div class="panel">
+        <h3>Élève et période</h3>
+        <div class="observation-fields"><label>Classe<select id="appreciationClass"><option value="">Choisir une classe</option></select></label><label>Élève<select id="appreciationStudent"><option value="">Choisir un élève</option></select></label></div>
+        <div class="observation-fields"><label>Du<input type="date" id="appreciationStart"></label><label>Au<input type="date" id="appreciationEnd"></label></div>
+        <label>Format de rédaction<select id="appreciationStyle"><option value="bulletin">Appréciation de bulletin (développée)</option><option value="standard">Appréciation standard</option><option value="courte">Version courte</option></select></label>
+        <div class="action-row"><button class="primary" id="appreciationGenerate">Générer une proposition</button></div>
+        <p id="appreciationStatus" class="status-text" aria-live="polite">Choisis un élève et une période.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Appréciation à relire et modifier</h3><span class="profile-count">Texte librement éditable</span></div>
+        <textarea id="appreciationText" rows="7" placeholder="La proposition apparaîtra ici. Tu pourras la modifier avant de la copier."></textarea>
+        <p id="appreciationEvidence" class="muted small-text"></p>
+        <div class="action-row"><button class="primary" id="appreciationCopy">Copier l'appréciation</button></div>
+      </div>
+    </section>
+    <section id="reports" class="view">
       <div class="section-heading"><div><p class="eyebrow">SYNTHÈSE PÉDAGOGIQUE</p><h2>Bilans individuels</h2><p class="muted">Rassemble les informations déjà enregistrées pour préparer un bilan clair et vérifiable.</p></div></div>
       <div class="notice"><strong>Confidentialité et usage professionnel</strong><p>Le bilan est construit directement sur cet appareil à partir des données locales. Il n'est transmis à aucun service externe. Vérifie les éléments, leur période et leur pertinence avant toute impression ou transmission à une famille ou à un collègue.</p></div>
       <div class="panel">
@@ -153,7 +171,7 @@
       <div class="panel"><h3>Importer une liste d'élèves</h3><p class="muted">Depuis Excel ou Numbers, exporte d'abord la liste au format CSV. Colonnes reconnues : nom, prénom (ou prenom). Tu pourras vérifier les élèves avant de les enregistrer.</p><p class="muted small-text">Conseil : évite d'ajouter des informations sensibles ou médicales dans cette application.</p></div>
       <div class="notice warning"><strong>À savoir sur les données scolaires</strong><p>Le stockage local réduit les transferts, mais ne suffit pas à garantir la conformité RGPD. Avant d'utiliser l'application avec de vraies données d'élèves, fais valider son usage par la direction et le DPO de ton établissement. Ne transmets pas de données nominatives à un service d'IA non validé.</p></div>
       <div class="panel danger-zone"><h3>Réinitialiser l'application</h3><p class="muted">Supprime toutes les classes, élèves, cycles, séances et périodes enregistrés sur cet appareil. Pense à exporter une sauvegarde avant.</p><button class="danger" id="resetBtn">Effacer toutes les données</button></div>
-      <p class="footer-note">Carnet EPS · V4.9 · Application en développement</p>
+      <p class="footer-note">Carnet EPS · V5.0 · Application en développement</p>
     </section>
   </main>
   <dialog id="planningObservationDialog"><div class="dialog-head"><h3 id="planningObsTitle">Saisie de séance</h3><button type="button" class="icon-btn" onclick="document.getElementById('planningObservationDialog').close()" aria-label="Fermer">✕</button></div><p id="planningObsMeta" class="muted"></p><label>Date de l’observation<input id="planningObsDate" type="date"></label><p id="planningObsClassHint" class="muted"></p><div id="planningObsStudents" class="planning-pupil-list"></div><label>Bilan collectif<textarea id="planningObsCollective" rows="3" placeholder="Ambiance, réussites et points à retravailler…"></textarea></label><div class="voice-line"><button type="button" class="secondary mini-btn" id="planningObsDictateCollective">🎙 Dicter le bilan</button><span id="planningObsCollectiveStatus" class="muted"></span></div><div class="dialog-actions"><button type="button" class="secondary" id="planningObsCahier">Préparer le cahier de texte</button><button type="button" class="secondary" onclick="document.getElementById('planningObservationDialog').close()">Annuler</button><button type="button" class="primary" id="planningObsSave">Valider et enregistrer</button></div></dialog>
