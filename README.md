@@ -141,3 +141,15 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Présentation mobile en cartes compactes.
 - Aucune migration IndexedDB : toutes les données locales existantes sont conservées.
 - Cache PWA renouvelé (V19).
+
+
+## V2.9 à V3.3 — profils, suivi et bilans
+
+- **V2.9 — Profil élève enrichi :** chronologie unifiée des observations EPS, évaluations, résultats scolaires et fiches hebdomadaires ; accès direct à la création d'une fiche de suivi.
+- **V3.0 — Repères hebdomadaires :** aperçu du nombre de fiches couvrant la semaine en cours et du nombre d'élèves concernés. Les indicateurs restent descriptifs.
+- **V3.1 — Saisie et dictée :** conservation de la capture locale existante avec propositions vérifiables ; aucune reconnaissance automatique n'enregistre de note sans validation.
+- **V3.2 — Continuité pédagogique :** la chronologie reprend les rattachements déjà présents aux cycles et séances ; aucun rattachement incertain n'est créé.
+- **V3.3 — Bilans :** impression d'un bilan individuel depuis le profil et d'une synthèse de classe depuis la vue de classe, avec export PDF via la fonction d'impression du navigateur.
+- Aucun changement de schéma IndexedDB : les données des versions précédentes sont conservées.
+- Les documents imprimés sont générés localement dans le navigateur. Vérifier leur contenu et leur destinataire avant toute transmission.
+- Cache PWA renouvelé (V20).
