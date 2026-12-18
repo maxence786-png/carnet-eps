@@ -89,15 +89,15 @@ function smartDictate(){
  rec.onresult=e=>{
   const phrase=String(e.results?.[0]?.[0]?.transcript||'').trim();if(!phrase)return;
   $('disciplineDescription').value=phrase;
-  const n=phrase.toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'');
-  let type='';if(/\\b(mot|carnet)\\b/i.test(phrase))type='mot';else if(/\\b(colle|retenue)\\b/i.test(phrase))type='colle';else if(/\\b(rapport|incident)\\b/i.test(phrase))type='rapport';else if(/\\b(exclu|exclusion)\\b/i.test(phrase))type='exclusion';
+  const n=phrase.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+  let type='';if(/\b(mot|carnet)\b/i.test(phrase))type='mot';else if(/\b(colle|retenue)\b/i.test(phrase))type='colle';else if(/\b(rapport|incident)\b/i.test(phrase))type='rapport';else if(/\b(exclu|exclusion)\b/i.test(phrase))type='exclusion';
   if(type)$('disciplineType').value=type;fields();
-  const classes=state.classes.filter(c=>n.includes(String(c.name).toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'')));
+  const classes=state.classes.filter(c=>n.includes(String(c.name).toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')));
   if(classes.length===1){$('disciplineClass').value=classes[0].id;fillPupils();}
-  const candidates=state.students.filter(p=>(!$('disciplineClass').value||p.classId===$('disciplineClass').value)&&n.includes(String(p.first).toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'')));
+  const candidates=state.students.filter(p=>(!$('disciplineClass').value||p.classId===$('disciplineClass').value)&&n.includes(String(p.first).toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')));
   if(candidates.length===1){if(!$('disciplineClass').value){$('disciplineClass').value=candidates[0].classId;fillPupils();}$('disciplineStudent').value=candidates[0].id;}
   if(type==='mot')$('disciplineReminderDate').value=/semaine prochaine/i.test(phrase)?plus(today(),7):plus(today(),7);
-  if(type==='colle'){const tm=phrase.match(/\\b(\\d{1,2})\\s*h\\s*(\\d{1,2})?\\b/i);if(tm)$('disciplineTime').value=String(tm[1]).padStart(2,'0')+':'+String(tm[2]||'00').padStart(2,'0');}
+  if(type==='colle'){const tm=phrase.match(/\b(\d{1,2})\s*h\s*(\d{1,2})?\b/i);if(tm)$('disciplineTime').value=String(tm[1]).padStart(2,'0')+':'+String(tm[2]||'00').padStart(2,'0');}
   if(/demain/i.test(phrase))$('disciplineDate').value=plus(today(),1);
   if(n.includes('apresdemain'))$('disciplineDate').value=plus(today(),2);
   $('disciplineVoiceStatus').textContent=(type?'Type détecté. ':'')+(classes.length===1?'Classe détectée. ':'')+(candidates.length===1?'Élève détecté. ':'Vérifie la classe et l’élève.')+'Relis et complète les champs avant d’enregistrer.';
