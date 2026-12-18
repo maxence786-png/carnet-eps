@@ -530,3 +530,7 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
 
 /* V4.6 — accès direct au bilan depuis la fiche élève */
 .profile-head [data-open-student-report]{margin-top:8px}
+
+/* V4.9 — bilans individuels groupés */
+.report-batch-page{padding-bottom:18px}.report-batch-page+.report-batch-page{border-top:3px dashed #dce7de;padding-top:22px;margin-top:22px}
+@media print{.report-batch-page+.report-batch-page{break-before:page;page-break-before:always;border:0;padding-top:0;margin-top:0}}
