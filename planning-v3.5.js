@@ -60,6 +60,8 @@ function renderCalendar(){
 }
 const previous=window.renderSourceDocument;
 if(typeof previous==='function')window.renderSourceDocument=function(){previous();renderCalendar();};
+['sourceCycle','sourceDay','sourceWeek','sourceTeacher','sourceDisplayMode'].forEach(id=>document.getElementById(id)?.addEventListener('change',renderCalendar));
+document.getElementById('sourceSearch')?.addEventListener('input',renderCalendar);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{if(typeof renderSourceDocument==='function')renderSourceDocument();});
 else if(typeof renderSourceDocument==='function')renderSourceDocument();
 })();
