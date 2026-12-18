@@ -132,3 +132,12 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Version V2.7 affichée dans l'en-tête et le pied de page.
 - Aucune migration IndexedDB : les données locales et les fonctionnalités existantes sont conservées.
 - Cache PWA renouvelé (V18).
+
+
+## V2.8 — tableau de bord opérationnel
+- Ajout d'un aperçu des prochains créneaux personnels sur l'accueil, avec ouverture directe de la saisie d'observations.
+- Détection du cycle en cours à partir des périodes du classeur lorsque les dates sont exploitables ; sinon affichage explicite de créneaux tous cycles confondus.
+- Accès direct au planning complet conservé.
+- Présentation mobile en cartes compactes.
+- Aucune migration IndexedDB : toutes les données locales existantes sont conservées.
+- Cache PWA renouvelé (V19).
