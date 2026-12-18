@@ -52,7 +52,7 @@ function printReport(){
 $('reportClass').addEventListener('change',()=>fillStudents());
 $('reportGenerate').onclick=generate;$('reportPrint').onclick=printReport;
 ['reportStart','reportEnd','reportStudent','reportIncludeObs','reportIncludeEval','reportIncludeFollow','reportIncludeDiscipline','reportIncludeSchool'].forEach(id=>$(id).addEventListener('change',()=>{if(lastReport)generate();}));
-function render(){fill();if($('reportPreview')&&!lastReport)$('reportPreview').hidden=true;}
+function render(){if(!$('reportClass'))return;if(!$('reportStart').value)$('reportStart').value=(state.settings.schoolYear||'2026-2027').slice(0,4)+'-09-01';if(!$('reportEnd').value)$('reportEnd').value=today();fill();if($('reportPreview')&&!lastReport)$('reportPreview').hidden=true;}
 const oldShow=window.showView;window.showView=function(name){if(typeof oldShow==='function')oldShow(name);if(name==='reports')render();};
 const oldRender=window.render;window.render=function(){if(typeof oldRender==='function')oldRender();render();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
