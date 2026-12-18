@@ -123,3 +123,12 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Aucune migration IndexedDB : les données V2.5 sont conservées.
 - La plage nommée « install » du classeur source est en erreur (#REF!) ; les salles ne sont donc pas attribuées automatiquement à chaque créneau. Cette limite est signalée dans l’application plutôt que de deviner les installations.
 - Cache PWA renouvelé (V17).
+
+
+## V2.7 — ergonomie et identité visuelle
+- Refonte visuelle globale : palette harmonisée, hiérarchie des titres, cartes plus lisibles, boutons et champs plus confortables.
+- Amélioration de la navigation et des retours visuels sur téléphone et tablette.
+- Présentation plus claire du planning personnel et du document de programmation.
+- Version V2.7 affichée dans l'en-tête et le pied de page.
+- Aucune migration IndexedDB : les données locales et les fonctionnalités existantes sont conservées.
+- Cache PWA renouvelé (V18).
