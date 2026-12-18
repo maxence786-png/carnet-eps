@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css"><title>Carnet EPS</title>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><div class="brand-mark">CE</div><div><strong>Carnet EPS</strong><small>Ton carnet pédagogique</small></div></div><button id="installBtn" class="ghost small" hidden>Installer</button></header>
+  <header class="topbar"><div class="brand"><div class="brand-mark">CE</div><div class="brand-copy"><div class="brand-title"><strong>Carnet EPS</strong><span class="version-badge" aria-label="Version 2.2">V2.2</span></div><small>Ton carnet pédagogique</small></div></div><button id="installBtn" class="ghost small" hidden>Installer</button></header>
   <main>
     <section class="welcome"><div><p class="eyebrow">ESPACE PERSONNEL</p><h1>Bonjour !</h1><p class="muted">Retrouve tes classes et prépare tes séances en quelques gestes.</p></div><div class="offline-pill"><span></span> Données sur cet appareil</div></section>
     <nav class="tabs" aria-label="Navigation principale">
@@ -41,7 +41,7 @@
       <div class="panel"><h3>Importer une liste d'élèves</h3><p class="muted">Depuis Excel ou Numbers, exporte d'abord la liste au format CSV. Colonnes reconnues : nom, prénom (ou prenom). Tu pourras vérifier les élèves avant de les enregistrer.</p><p class="muted small-text">Conseil : évite d'ajouter des informations sensibles ou médicales dans cette application.</p></div>
       <div class="notice warning"><strong>À savoir sur les données scolaires</strong><p>Le stockage local réduit les transferts, mais ne suffit pas à garantir la conformité RGPD. Avant d'utiliser l'application avec de vraies données d'élèves, fais valider son usage par la direction et le DPO de ton établissement. Ne transmets pas de données nominatives à un service d'IA non validé.</p></div>
       <div class="panel danger-zone"><h3>Réinitialiser l'application</h3><p class="muted">Supprime toutes les classes, élèves, cycles, séances et périodes enregistrés sur cet appareil. Pense à exporter une sauvegarde avant.</p><button class="danger" id="resetBtn">Effacer toutes les données</button></div>
-      <p class="footer-note">Carnet EPS · V2.1 · Application en développement</p>
+      <p class="footer-note">Carnet EPS · V2.2 · Application en développement</p>
     </section>
   </main>
   <dialog id="classDialog"><form method="dialog" id="classForm"><div class="dialog-head"><h3 id="classDialogTitle">Nouvelle classe</h3><button class="icon-btn" value="cancel" aria-label="Fermer">✕</button></div><label>Nom de la classe<input id="className" required placeholder="Ex. 5e A"></label><label>Année scolaire<input id="classYear" placeholder="2026-2027"></label><div class="dialog-actions"><button class="secondary" value="cancel">Annuler</button><button class="primary" id="saveClassBtn" value="default">Enregistrer</button></div></form></dialog>

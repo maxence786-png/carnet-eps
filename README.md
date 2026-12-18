@@ -1,4 +1,4 @@
-# Carnet EPS — Version 2.1
+# Carnet EPS — Version 2.2
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -73,3 +73,10 @@ Cette version comprend la gestion des classes/élèves, les observations individ
 
 ## Limites à garder en tête
 La détection de classe, des élèves et des catégories est une aide locale fondée sur des règles simples. Elle doit être vérifiée par l'enseignant et ne remplace pas son jugement. La dictée dépend du navigateur et peut nécessiter une connexion.
+
+
+## Version 2.2 — version visible
+- Affichage permanent de la version V2.2 dans l'en-tête supérieur, à côté du nom Carnet EPS.
+- Le numéro de version est également mis à jour dans le pied de page.
+- Cache PWA renouvelé pour que l'en-tête actualisé soit chargé après publication.
+- Aucune modification de la base IndexedDB : les données locales existantes sont conservées.
