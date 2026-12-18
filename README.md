@@ -1,4 +1,4 @@
-# Carnet EPS — Version 4.7
+# Carnet EPS — Version 4.8
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -285,3 +285,9 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Contrôle préalable de la structure de chaque collection et de l'identifiant de chaque entrée avant toute modification des données locales.
 - Restauration réalisée dans une transaction IndexedDB unique : soit l'ensemble est restauré, soit aucune collection n'est remplacée.
 - Les anciennes sauvegardes qui ne contiennent pas encore les modules récents sont complétées avec des collections vides, sans effacer les données existantes du fichier.
+
+
+## Version 4.8 — Sécurisation de l'aperçu des bilans
+- Un changement de classe, d'élève, de période ou de rubriques invalide l'aperçu précédent.
+- Un bilan incomplet ne peut plus laisser croire que l'ancien document correspond aux nouveaux critères sélectionnés.
+- Le bouton d'impression ne conserve que le dernier bilan effectivement généré et vérifié.
