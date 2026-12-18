@@ -1,0 +1,32 @@
+
+<!-- V2.6 — ajouter ces boutons dans la navigation, avant « Cycles & séances » -->
+<button class="tab" data-view="timetable">Planning</button>
+<button class="tab" data-view="sourceDoc">Document source</button>
+
+<!-- V2.6 — ajouter ces deux sections dans main, avant la section id="planning" -->
+<section id="timetable" class="view">
+  <div class="section-heading"><div><p class="eyebrow">EMPLOI DU TEMPS IMPORTÉ</p><h2>Mon planning EPS</h2><p class="muted">Créneaux extraits du fichier Prog 26-27 version finale.</p></div></div>
+  <div class="panel"><div class="inline-fields">
+    <label>Cycle<select id="timetableCycle"><option value="all">Tous les cycles</option><option value="1">Cycle 1</option><option value="2">Cycle 2</option><option value="3">Cycle 3</option><option value="4">Cycle 4</option><option value="5">Cycle 5</option></select></label>
+    <label>Jour<select id="timetableDay"><option value="all">Tous les jours</option><option>Lundi</option><option>Mardi</option><option>Mercredi</option><option>Jeudi</option><option>Vendredi</option></select></label>
+    <label>Semaine<select id="timetableWeek"><option value="all">Semaines A et B</option><option>SEM A</option><option>SEM B</option></select></label>
+  </div><p class="muted" id="timetableCount">Chargement du planning…</p><div id="timetableList" class="timetable-list"></div></div>
+</section>
+<section id="sourceDoc" class="view">
+  <div class="section-heading"><div><p class="eyebrow">CONSULTATION DE LA PROGRAMMATION</p><h2>Répartition des collègues</h2><p class="muted">Créneaux, classes et activités pour tous les enseignants.</p></div></div>
+  <div class="notice"><strong>À propos des salles</strong><p>Le classeur comporte des contraintes de partage des installations (halle de tennis, gymnase, CO1, CO2 et terrain de football). Dans la grille de répartition des enseignants, les colonnes identifient les collègues, les classes et les activités ; aucune salle nominative n’est renseignée dans chaque ligne de cette grille. Les informations de salle doivent donc être vérifiées dans les éléments d’installation du document d’origine.</p></div>
+  <div class="panel"><label>Cycle à consulter<select id="sourceCycle"><option value="1">Cycle 1</option><option value="2">Cycle 2</option><option value="3">Cycle 3</option><option value="4">Cycle 4</option><option value="5">Cycle 5</option></select></label><div id="sourceSchedule" class="source-schedule"></div></div>
+</section>
+
+<!-- V2.6 — ajouter ce dialogue avant le dialogue classDialog -->
+<dialog id="planningObservationDialog">
+  <div class="dialog-head"><h3 id="planningObsTitle">Saisie de séance</h3><button type="button" class="icon-btn" onclick="document.getElementById('planningObservationDialog').close()" aria-label="Fermer">✕</button></div>
+  <p id="planningObsMeta" class="muted"></p><label>Date de l’observation<input id="planningObsDate" type="date"></label><p id="planningObsClassHint" class="muted"></p>
+  <div id="planningObsStudents" class="planning-pupil-list"></div>
+  <label>Bilan collectif<textarea id="planningObsCollective" rows="3" placeholder="Ambiance, réussites et points à retravailler…"></textarea></label>
+  <div class="voice-line"><button type="button" class="secondary mini-btn" id="planningObsDictateCollective">🎙 Dicter le bilan</button><span id="planningObsCollectiveStatus" class="muted"></span></div>
+  <div class="dialog-actions"><button type="button" class="secondary" onclick="document.getElementById('planningObservationDialog').close()">Annuler</button><button type="button" class="primary" id="planningObsSave">Valider et enregistrer</button></div>
+</dialog>
+
+<!-- V2.6 — ajouter juste après app.js -->
+<script src="planning-v2.6-addon.js"></script>
