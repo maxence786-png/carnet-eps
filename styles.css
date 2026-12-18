@@ -325,3 +325,21 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
 @media(prefers-reduced-motion:no-preference){
   .tab,.primary,.secondary,.class-row,.timetable-card{transition:all .16s ease}
 }
+
+
+/* Ajustement de la carte planning — structure réelle du composant */
+.timetable-card{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto;align-items:start}
+.timetable-card .timetable-day{grid-column:1;grid-row:1;font-size:11px;font-weight:800;color:#397455}
+.timetable-card strong{grid-column:1;grid-row:2;font-size:14px;line-height:1.35;color:#244536}
+.timetable-card .timetable-meta{grid-column:1;grid-row:3;font-size:11px;color:#718078}
+.timetable-card .timetable-room{grid-column:1;grid-row:4;font-size:10px;color:#96733d}
+.timetable-card .timetable-action{grid-column:2;grid-row:1/5;align-self:center;white-space:nowrap}
+@media(max-width:700px){
+ .timetable-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto auto}
+ .timetable-card .timetable-day,.timetable-card strong,.timetable-card .timetable-meta,.timetable-card .timetable-room,.timetable-card .timetable-action{grid-column:1}
+ .timetable-card .timetable-day{grid-row:1}
+ .timetable-card strong{grid-row:2}
+ .timetable-card .timetable-meta{grid-row:3}
+ .timetable-card .timetable-room{grid-row:4}
+ .timetable-card .timetable-action{grid-row:5;white-space:normal}
+}
