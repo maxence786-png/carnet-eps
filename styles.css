@@ -540,3 +540,6 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
 #appreciations .panel>label{max-width:520px}
 #appreciations .panel-head{align-items:center}
 @media(max-width:600px){#appreciations .observation-fields{grid-template-columns:1fr}}
+
+/* V5.2 — bilans de cycle */
+.cycle-report-output{margin-top:16px}.cycle-report-document{background:#fff;border:1px solid #e5ebe6;border-radius:14px;padding:20px}.cycle-report-document h2{margin:0 0 8px}.cycle-report-document h3{margin:24px 0 10px}.cycle-report-criterion,.cycle-report-pupil{border:1px solid #e4ebe5;border-radius:11px;padding:13px;margin:9px 0}.cycle-report-counts{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:9px}.cycle-report-counts span{font-size:11px;color:#5e6d64}.cycle-report-pupil h4{margin:0 0 10px}.cycle-report-eval{background:#f7f9f7;border-radius:8px;padding:10px;margin:8px 0}.cycle-report-eval small,.cycle-report-observations small{color:#77857c}.cycle-report-eval p,.cycle-report-observations p{font-size:12px;line-height:1.5}.cycle-report-observations{border-top:1px solid #e5ebe6;margin-top:10px;padding-top:8px}.cycle-report-footnote{font-size:11px;color:#77857c;margin-top:18px}@media(max-width:620px){.cycle-report-counts{display:grid;grid-template-columns:1fr 1fr}.cycle-report-document{padding:13px}}
