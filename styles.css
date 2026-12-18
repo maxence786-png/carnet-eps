@@ -490,3 +490,13 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
 .discipline-empty{padding:18px;border:1px dashed #d1ddd3;border-radius:10px;color:#728078;text-align:center;font-size:12px}
 @media(max-width:700px){.discipline-form-grid,.discipline-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.discipline-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.discipline-form-grid,.discipline-filters{grid-template-columns:1fr}.discipline-card-head{display:block}}
+
+
+/* V3.8 — liens entre suivi éducatif et fiches élèves */
+.discipline-student-link{border:0;background:transparent;padding:0;color:#245b43;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.profile-discipline{margin-top:14px}
+.profile-count{font-size:11px;color:#77867d}
+.profile-discipline-card{background:#fff;border:1px solid #e3ebe5;border-radius:11px;padding:11px;margin:8px 0}
+.profile-discipline-card p{font-size:12px;line-height:1.5;white-space:pre-wrap;margin:8px 0}
+.profile-discipline-card small{font-size:11px;color:#718078}
+.profile-discipline-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
