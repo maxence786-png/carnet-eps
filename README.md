@@ -1,4 +1,4 @@
-# Carnet EPS — Version 2.2
+# Carnet EPS — Version 2.3
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -75,8 +75,41 @@ Cette version comprend la gestion des classes/élèves, les observations individ
 La détection de classe, des élèves et des catégories est une aide locale fondée sur des règles simples. Elle doit être vérifiée par l'enseignant et ne remplace pas son jugement. La dictée dépend du navigateur et peut nécessiter une connexion.
 
 
-## Version 2.2 — version visible
-- Affichage permanent de la version V2.2 dans l'en-tête supérieur, à côté du nom Carnet EPS.
+## Version 2.3 — version visible
+- Affichage permanent de la version V2.3 dans l'en-tête supérieur, à côté du nom Carnet EPS.
 - Le numéro de version est également mis à jour dans le pied de page.
 - Cache PWA renouvelé pour que l'en-tête actualisé soit chargé après publication.
 - Aucune modification de la base IndexedDB : les données locales existantes sont conservées.
+
+
+## V2.3 — structuration pédagogique
+- Version affichée dans l'en-tête et le pied de page.
+- Programmation des cycles enrichie : APSA, classe, objectifs d'apprentissage et compétences.
+- Préparation de séance : classe associée, objectif, situations pédagogiques, matériel, résumé collectif et notes individuelles enregistrées dans les profils élèves.
+- Nouveau module Évaluations & compétences : création de grilles par classe/cycle, critères personnalisés, niveaux et commentaires par élève.
+- Nouveau module Suivi scolaire : import CSV de résultats avec rapprochement strict des élèves déjà présents dans la classe ; les lignes non rapprochées sont ignorées et comptabilisées, les doublons sont ignorés lors d’un nouvel import.
+- Les profils élèves regroupent désormais observations, résultats scolaires importés et résultats d'évaluations EPS.
+- IndexedDB passe en version 5 avec deux magasins supplémentaires ; les données existantes sont conservées. Les sauvegardes incluent les évaluations et résultats scolaires.
+- Le suivi scolaire est un import CSV préparatoire : il ne s'agit pas d'une connexion directe à Pronote. Les colonnes attendues doivent être présentes (prénom, nom, classe, matière, note).
+
+
+## V2.4 — tableau de bord et recherche globale
+- Nouveau tableau de bord avec recherche globale des classes et des élèves, accessible dès l'accueil. Les résultats d'élèves continuent d'afficher uniquement le prénom et l'initiale du nom.
+- Accès direct à la fiche individuelle depuis les résultats de recherche et les observations récentes.
+- Vue des fiches de suivi dont la période couvre la date du jour, avec ouverture directe de la fiche.
+- Flux des cinq observations les plus récentes pour retrouver rapidement l'activité pédagogique.
+- Aucun nouveau magasin IndexedDB et aucune migration de base : les données V2.3 sont conservées.
+- Cache PWA renouvelé (V15).
+- Les indicateurs et raccourcis sont descriptifs : ils ne produisent aucun diagnostic ni jugement automatique sur les élèves.
+
+
+## V2.5 — suivi de la progression pédagogique
+
+- Ajout sur l'accueil d'un aperçu de l'avancement des cycles.
+- Filtre par classe, avec prise en compte des cycles rattachés à une classe ou ouverts à toutes les classes.
+- Indicateurs descriptifs : séances préparées (objectif, situations, résumé ou matériel renseigné), séances avec bilan/observations, évaluations et résultats saisis.
+- Aucun niveau de maîtrise ni jugement d'élève n'est calculé automatiquement.
+- Version visible V2.5 et cache de l'application renouvelé.
+- Aucune modification du schéma IndexedDB : les données V2.4 sont conservées.
+
+Les indicateurs décrivent uniquement les informations présentes dans le carnet. Une séance non renseignée n'est pas nécessairement une séance non réalisée.
