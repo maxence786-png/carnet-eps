@@ -1,4 +1,4 @@
-# Carnet EPS — Version 4.4
+# Carnet EPS — Version 4.5
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -264,3 +264,12 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Préremplissage de la classe, de la date, de l'activité et des informations de créneau réellement présentes dans la programmation.
 - La passerelle ne crée pas de date calendaire artificielle et n'envoie rien dans Pronote.
 - Si la classe n'existe pas encore dans Carnet EPS, l'application demande de la créer avant de rattacher le brouillon.
+
+
+## Version 4.5 — Bilans individuels
+- Nouvelle page de synthèse par élève et par période.
+- Regroupement local des observations EPS, évaluations, fiches de suivi, suivi éducatif/discipline et résultats scolaires importés.
+- Chaque catégorie peut être incluse ou exclue du bilan.
+- Aperçu à relire et impression / export PDF via le navigateur.
+- Le bilan est factuel : aucun niveau global, moyenne ou jugement automatique n'est calculé.
+- Aucune donnée élève n'est transmise à un service externe.
