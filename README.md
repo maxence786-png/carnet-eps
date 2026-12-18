@@ -1,4 +1,4 @@
-# Carnet EPS — Version 2.3
+# Carnet EPS — Version 4.4
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
