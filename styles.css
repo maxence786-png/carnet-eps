@@ -519,3 +519,7 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
 /* V4.3 — recherche et validation de communication */
 #parentMessageMarkSent:disabled{opacity:.45;cursor:not-allowed}
 #parentMessageSearch{margin-bottom:6px}
+
+/* V4.4 — passerelle planning vers cahier de texte */
+#planningObsCahier{background:#edf3ee;color:#315b48}
+@media(max-width:520px){#planningObservationDialog .dialog-actions{flex-wrap:wrap}#planningObservationDialog .dialog-actions button{flex:1 1 100%}}
