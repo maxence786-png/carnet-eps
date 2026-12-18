@@ -6,7 +6,7 @@ async function loadProgrammingSource(){
     const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
     PROGRAMMATION=JSON.parse(await new Response(stream).text());
   }catch(e){console.error('Import programmation',e);PROGRAMMATION=null;}
-  renderMyTimetable();renderSourceDocument();
+  renderMyTimetable();renderSourceDocument();renderDashboardPlanning();
 }
 function allCycleRows(){return (PROGRAMMATION?.cycles||[]).flatMap(c=>c.records||[]);}
 function scheduleTimeOrder(value){const m=String(value||'').match(/(\d{1,2})h(\d{2})/i);return m?Number(m[1])*60+Number(m[2]):9999;}
@@ -94,3 +94,52 @@ $('sourceSearch')?.addEventListener('input',renderSourceDocument);
 const _showViewV26=showView;
 showView=function(name){_showViewV26(name);if(name==='timetable')renderMyTimetable();if(name==='sourceDoc')renderSourceDocument();};
 loadProgrammingSource();
+
+
+/* V2.8 — tableau de bord opérationnel */
+function parseScheduleDate(value){
+  if(!value)return null;
+  const s=String(value).trim();
+  let m=s.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);
+  if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]));
+  m=s.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  if(m)return new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+  const d=new Date(s);return Number.isNaN(d.getTime())?null:d;
+}
+function currentProgrammingCycle(){
+  if(!PROGRAMMATION)return null;
+  const today=new Date();today.setHours(0,0,0,0);
+  const periods=PROGRAMMATION.configuration?.cycles||[];
+  for(const p of periods){
+    const start=parseScheduleDate(p.start),end=parseScheduleDate(p.end);
+    if(start&&end&&today>=start&&today<=end){
+      const m=String(p.name||'').match(/(\\d+)/);
+      if(m)return Number(m[1]);
+    }
+  }
+  return null;
+}
+function renderDashboardPlanning(){
+  const host=$('dashboardWeekSchedule');if(!host)return;
+  if(!PROGRAMMATION){host.innerHTML='<p class="muted">Le planning importé n’est pas disponible pour le moment.</p>';return;}
+  const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+  const today=new Date(),dayIndex=(today.getDay()+6)%7;
+  const cycle=currentProgrammingCycle();
+  const cycleRows=allCycleRows().filter(x=>x.teacher==='LEROUX'&&(!cycle||Number(x.cycle)===cycle));
+  const dayOrder=days.slice(Math.min(dayIndex,5)).concat(days.slice(0,Math.min(dayIndex,5)));
+  const upcoming=cycleRows.filter(x=>days.includes(x.day)).sort((a,b)=>{
+    const da=dayOrder.indexOf(a.day),db=dayOrder.indexOf(b.day);
+    return da-db||scheduleTimeOrder(a.time)-scheduleTimeOrder(b.time);
+  }).slice(0,6);
+  const title=$('dashboardWeekTitle'),subtitle=$('dashboardWeekSubtitle');
+  if(title)title.textContent=cycle?'Cycle '+cycle+' · Mes prochains créneaux':'Mes prochains créneaux';
+  if(subtitle)subtitle.textContent=cycle?'Créneaux du cycle en cours, semaines A et B. Ouvre une séance pour saisir tes observations.':'Planning importé : prochains jours affichés, tous cycles confondus. Vérifie le cycle et la semaine dans le planning complet.';
+  if(!upcoming.length){host.innerHTML='<p class="muted">Aucun créneau personnel disponible dans cette période du planning.</p>';return;}
+  host.innerHTML=upcoming.map((x,i)=>{
+    const idx=allCycleRows().indexOf(x);
+    return '<button type="button" class="dashboard-week-row" data-dashboard-plan="'+idx+'"><span class="dashboard-week-date"><strong>'+esc(x.day)+'</strong><small>'+esc(x.time)+'</small></span><span class="dashboard-week-info"><strong>'+esc(x.className)+' · '+esc(x.activity||'Activité non précisée')+'</strong><small>Cycle '+esc(x.cycle)+' · '+esc(x.week)+'</small></span><span class="dashboard-week-cta">Saisir <b>›</b></span></button>';
+  }).join('');
+  host.querySelectorAll('[data-dashboard-plan]').forEach(b=>b.onclick=()=>openPlanningObservation(allCycleRows()[Number(b.dataset.dashboardPlan)]));
+}
+const _renderDashboardV28=renderDashboard;
+renderDashboard=function(){_renderDashboardV28();renderDashboardPlanning();};
