@@ -1,4 +1,4 @@
-# Carnet EPS — Version 4.8
+# Carnet EPS — Version 4.9
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -291,3 +291,10 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Un changement de classe, d'élève, de période ou de rubriques invalide l'aperçu précédent.
 - Un bilan incomplet ne peut plus laisser croire que l'ancien document correspond aux nouveaux critères sélectionnés.
 - Le bouton d'impression ne conserve que le dernier bilan effectivement généré et vérifié.
+
+
+## Version 4.9 — Bilans groupés par classe
+- Possibilité de générer en une seule fois les bilans individuels des élèves d'une classe pour une période donnée.
+- Chaque élève dispose d'une page distincte dans le document imprimable.
+- Les élèves sans aucune donnée dans les rubriques sélectionnées sur la période sont signalés et ignorés, afin d'éviter les pages vides.
+- Les mêmes filtres de rubriques et les mêmes règles de confidentialité que pour le bilan individuel sont appliqués.
