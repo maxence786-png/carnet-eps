@@ -1,4 +1,4 @@
-# Carnet EPS — Version 4.6
+# Carnet EPS — Version 4.7
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -278,3 +278,10 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 ## Version 4.6 — Accès direct depuis la fiche élève
 - Ajout d'un raccourci « Préparer le bilan individuel » dans chaque fiche élève.
 - La classe et l'élève sont préselectionnés dans la page Bilans élèves ; la période et les rubriques restent modifiables avant génération.
+
+
+## Version 4.7 — Fiabilisation des sauvegardes
+- Format de sauvegarde versionné (format 3, compatible avec les sauvegardes antérieures reconnues).
+- Contrôle préalable de la structure de chaque collection et de l'identifiant de chaque entrée avant toute modification des données locales.
+- Restauration réalisée dans une transaction IndexedDB unique : soit l'ensemble est restauré, soit aucune collection n'est remplacée.
+- Les anciennes sauvegardes qui ne contiennent pas encore les modules récents sont complétées avec des collections vides, sans effacer les données existantes du fichier.
