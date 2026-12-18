@@ -178,3 +178,14 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Les jours et semaines sont ceux du classeur source : aucune date ni salle n'est inventée.
 - Aucune modification du stockage local ou des données élèves.
 - Cache PWA renouvelé (V22).
+
+
+## V3.6 — journal transversal des observations
+
+- Nouvel onglet « Observations » regroupant les remarques individuelles et les bilans collectifs déjà enregistrés.
+- Filtres combinables par classe, élève, catégorie et période ; recherche dans le contenu, le cycle et la séance.
+- Accès direct à la fiche de l'élève ou à la classe depuis chaque résultat.
+- Tri chronologique décroissant et compteur des résultats.
+- Données consultées exclusivement dans le stockage local du navigateur ; aucune transmission externe.
+- Aucune migration IndexedDB et aucune suppression/modification des observations existantes.
+- Cache PWA renouvelé (V23).
