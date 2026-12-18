@@ -1,21 +1,20 @@
-# Kit d’intégration Carnet EPS V2.6
+# Carnet EPS — déploiement
 
-Le connecteur GitHub a permis de lire le dépôt mais a refusé les écritures. Ce kit contient donc le module prêt à intégrer manuellement lorsque les droits d’écriture GitHub seront rétablis.
+La version V2.6 est intégrée directement dans les fichiers de l'application et publiée via GitHub Pages.
 
-## Fichiers
-- `planning-v2.6-addon.js` : données compactées du planning 2026-2027 (tous les collègues, 5 cycles, semaines A/B) et logique de consultation/saisie.
-- `index-insertions.html` : fragments HTML à ajouter dans `index.html`.
-- `styles-additions.css` : styles à ajouter à la fin de `styles.css`.
+## Mise à jour
+- Dépôt : https://github.com/maxence786-png/carnet-eps
+- Application : https://maxence786-png.github.io/carnet-eps/
+- Les ressources de programmation 2026-2027 sont embarquées dans `programmation-data.js`.
+- Le service worker utilise le cache V17 pour charger les nouveaux fichiers.
 
-## Intégration
-1. Ajouter les deux boutons `Planning` et `Document source` dans la navigation.
-2. Ajouter les deux sections `timetable` et `sourceDoc` dans `main`, avant la section `planning`.
-3. Ajouter le dialogue `planningObservationDialog` avant `classDialog`.
-4. Ajouter `<script src="planning-v2.6-addon.js"></script>` juste après `app.js`.
-5. Ajouter le contenu de `styles-additions.css` à la fin de `styles.css`.
-6. Dans `sw.js`, remplacer le nom du cache `carnet-eps-v1-cache-16` par `carnet-eps-v1-cache-17`.
+## Fonctionnalités V2.6
+- Onglet « Mon planning » : créneaux LEROUX des cinq cycles, filtres jour/cycle/semaine, accès à la saisie individuelle et collective.
+- Onglet « Document de programmation » : répartition des collègues, classes, activités, EDT général, périodes, activités, contraintes et planning tennis.
+- Dictée vocale et validation avant enregistrement des observations.
+- Aucune migration IndexedDB : les données locales de la V2.5 sont conservées.
 
-Le module réutilise la base IndexedDB et les fonctions existantes de Carnet EPS. Il ne supprime ni ne migre les données actuelles.
+## Limite du classeur source
+La plage nommée `install` utilisée par les formules de salle est en erreur (#REF!) dans le fichier reçu. L'application n'invente donc pas de salle pour les créneaux : cette information est signalée comme non attribuée et devra être corrigée dans le classeur source pour être importée automatiquement.
 
-## Limite identifiée dans le fichier source
-La grille de répartition indique les enseignants, classes, activités, horaires et semaines A/B. Elle ne donne pas une salle nominative pour chaque ligne. Les installations mentionnées dans le classeur comprennent la halle de tennis, le gymnase, CO1, CO2 et le terrain de football ; la correspondance précise salle/créneau devra être ajoutée si elle figure dans une autre grille ou un document complémentaire.
+Avant une mise à jour importante, exporter une sauvegarde depuis l'onglet « Données ». Les listes d'élèves et observations restent locales à l'appareil et ne sont pas envoyées dans le dépôt GitHub.
