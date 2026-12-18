@@ -113,3 +113,13 @@ La détection de classe, des élèves et des catégories est une aide locale fon
 - Aucune modification du schéma IndexedDB : les données V2.4 sont conservées.
 
 Les indicateurs décrivent uniquement les informations présentes dans le carnet. Une séance non renseignée n'est pas nécessairement une séance non réalisée.
+
+
+## V2.6 — planning importé et consultation de la programmation
+- Import intégré du classeur de programmation 2026-2027 : cinq cycles, enseignants, classes, activités, jours, horaires et semaines A/B.
+- Onglet « Mon planning » filtrable, limité aux créneaux LEROUX, avec accès direct à une saisie individuelle et collective.
+- Dictée vocale dans la saisie de séance ; validation explicite avant enregistrement local.
+- Onglet « Document de programmation » : répartition détaillée de tous les collègues, EDT général, configuration, périodes, activités, planning tennis et contraintes.
+- Aucune migration IndexedDB : les données V2.5 sont conservées.
+- La plage nommée « install » du classeur source est en erreur (#REF!) ; les salles ne sont donc pas attribuées automatiquement à chaque créneau. Cette limite est signalée dans l’application plutôt que de deviner les installations.
+- Cache PWA renouvelé (V17).
