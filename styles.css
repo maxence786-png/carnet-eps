@@ -433,3 +433,16 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
  .program-class{font-size:12px}
  .program-activity{font-size:11px}
 }
+
+
+/* V3.5 — calendrier hebdomadaire et navigation des semaines A/B */
+.v35-week-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0 12px;padding:13px 15px;border:1px solid #dfe9e1;border-radius:13px;background:#f7faf7}
+.v35-week-nav>div:first-child{display:grid;gap:4px}.v35-week-nav strong{font-size:13px;color:#254d37}.v35-week-nav small{font-size:11px;color:#718078}
+.v35-week-buttons{display:flex;gap:6px;flex-wrap:wrap}.v35-week-buttons button{padding:8px 11px;border:1px solid #dce7de;border-radius:9px;background:#fff;color:#45634f;font-size:11px;font-weight:750}.v35-week-buttons button.active{background:#1d5945;border-color:#1d5945;color:#fff}
+.v35-calendar{margin-top:18px;padding-top:17px;border-top:1px solid #e6ede7}.v35-calendar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}.v35-calendar-head h4{margin:0;color:#254d37;font-size:15px}.v35-calendar-head p{margin:4px 0 0;color:#718078;font-size:11px;line-height:1.45}.v35-calendar-head>span{flex:none;padding:6px 9px;border-radius:99px;background:#edf4ee;color:#315b45;font-size:10px;font-weight:800}
+.v35-day-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;align-items:start}
+.v35-day-column{min-width:0;padding:9px;border:1px solid #e3ebe5;border-radius:12px;background:#f9fbf9}.v35-day-column>header{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 2px 9px}.v35-day-column>header strong{font-size:12px;color:#315b45}.v35-day-column>header span{font-size:9px;color:#7a887f}
+.v35-slot{display:flex;flex-direction:column;gap:5px;width:100%;margin:0 0 7px;padding:10px;border:1px solid #e3ebe5;border-radius:10px;background:#fff;text-align:left;color:#294438;min-width:0}.v35-slot:last-child{margin-bottom:0}.v35-slot-own{cursor:pointer}.v35-slot-own:hover{border-color:#9bbda3;background:#f4faf5;box-shadow:0 3px 10px #173b3210}
+.v35-slot-top{display:flex;align-items:center;justify-content:space-between;gap:6px}.v35-slot-top>strong{font-size:11px;color:#24563e}.v35-slot-top>span{padding:3px 6px;border-radius:99px;font-size:9px;font-weight:850}.v35-slot-top .week-a{background:#e5efff;color:#365b91}.v35-slot-top .week-b{background:#f9eddf;color:#8a5d27}.v35-slot-top .week-other{background:#edf1ed;color:#5e6d62}
+.v35-slot-class{font-size:12px;line-height:1.35;color:#243c2e;overflow-wrap:anywhere}.v35-slot-activity{font-size:11px;color:#53675a;overflow-wrap:anywhere}.v35-slot-meta{display:flex;flex-wrap:wrap;gap:5px}.v35-slot-meta span{padding:3px 6px;border-radius:5px;background:#f0f4f1;color:#66766b;font-size:9px;font-weight:700}.v35-slot-action{margin-top:2px;color:#34704c;font-size:10px;font-weight:800}.v35-empty{padding:18px;border:1px dashed #cbd9ce;border-radius:10px;color:#718078;font-size:12px;text-align:center}
+@media(max-width:600px){.v35-week-nav{align-items:stretch}.v35-week-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.v35-week-buttons button{padding:9px 5px}.v35-calendar-head{align-items:center}.v35-day-grid{grid-template-columns:1fr}.v35-day-column{padding:9px}.v35-slot{padding:11px}}
