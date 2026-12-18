@@ -201,3 +201,13 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Historique filtrable, modification, clôture et suppression d'une entrée.
 - Nouveau magasin IndexedDB disciplineRecords (migration incrémentale DB v6, sans toucher aux données existantes).
 - Cache PWA renouvelé (V24). Les rappels sont affichés dans l'application ; ils ne constituent pas une notification système en arrière-plan.
+
+
+## V3.8 — historique éducatif dans les fiches élèves
+
+- Les mots, retenues, rapports d'incident et exclusions sont désormais visibles dans la fiche individuelle de l'élève concerné.
+- Accès à la fiche de l'élève directement depuis une entrée du suivi éducatif.
+- Possibilité de clôturer une entrée depuis la fiche individuelle ; l'état est synchronisé avec la page « Mots & incidents » et les rappels.
+- Correction de la normalisation des accents et des expressions de reconnaissance dans la dictée du suivi éducatif.
+- Aucune nouvelle migration IndexedDB : les données V3.7 sont conservées.
+- Cache PWA renouvelé (V25).
