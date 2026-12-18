@@ -45,13 +45,39 @@ function generate(){
  lastReport={title:'Bilan individuel — '+display,html:'<header class="report-header"><p class="eyebrow">CARNET EPS · BILAN INDIVIDUEL</p><h1>'+esc(display)+'</h1><p>'+esc(cl.name)+' · Du '+fmt(start)+' au '+fmt(end)+'</p><p class="report-meta">'+esc(counts)+'</p></header>'+body+'<footer class="report-footer">Document de synthèse généré à partir des données saisies dans Carnet EPS. Les informations sont descriptives et doivent être relues et contextualisées par l’enseignant avant toute transmission.</footer>'};
  $('reportPreview').innerHTML=lastReport.html;$('reportPreview').hidden=false;$('reportStatus').textContent='Bilan généré. Vérifie le contenu et les dates avant impression ou export PDF.';
 }
+function hasReportData(student,start,end){
+ const id=student.id;
+ return ($('reportIncludeObs').checked&&state.observations.some(o=>o.studentId===id&&inRange(o.date,start,end)))
+ ||($('reportIncludeEval').checked&&state.evaluations.some(e=>inRange(e.date,start,end)&&(e.results||[]).some(r=>r.studentId===id)))
+ ||($('reportIncludeFollow').checked&&state.followups.some(x=>x.studentId===id&&(!x.end||x.end>=start)&&(!x.start||x.start<=end)))
+ ||($('reportIncludeDiscipline').checked&&(state.disciplineRecords||[]).some(x=>x.studentId===id&&inRange(x.date,start,end)))
+ ||($('reportIncludeSchool').checked&&state.schoolResults.some(x=>x.studentId===id&&(!x.date||inRange(x.date,start,end))));
+}
+function generateClassBatch(){
+ const classId=$('reportClass').value,cl=state.classes.find(x=>x.id===classId),start=$('reportStart').value,end=$('reportEnd').value;
+ if(!cl){$('reportStatus').textContent='Choisis une classe avant de générer les bilans groupés.';return;}
+ if(!start||!end||end<start){$('reportStatus').textContent='Vérifie les dates de début et de fin.';return;}
+ const pupils=state.students.filter(x=>x.classId===classId).sort((a,b)=>a.first.localeCompare(b.first,'fr')||a.last.localeCompare(b.last,'fr'));
+ if(!pupils.length){$('reportStatus').textContent='Aucun élève enregistré dans cette classe.';return;}
+ const selected=pupils.filter(p=>hasReportData(p,start,end));
+ if(!selected.length){$('reportStatus').textContent='Aucune donnée ne correspond aux rubriques et à la période sélectionnées.';return;}
+ const previous=$('reportStudent').value,pages=[];
+ for(let i=0;i<selected.length;i++){
+  $('reportStudent').value=selected[i].id;generate();
+  if(lastReport)pages.push(lastReport.html);
+ }
+ $('reportStudent').value=previous;fillStudents(previous);
+ lastReport={title:'Bilans individuels — '+cl.name,html:pages.map((html,i)=>'<div class="report-batch-page"'+(i?' style="break-before:page;page-break-before:always"':'')+'>'+html+'</div>').join('')};
+ $('reportPreview').innerHTML=lastReport.html;$('reportPreview').hidden=false;
+ $('reportStatus').textContent=pages.length+' bilan(s) préparé(s) pour '+cl.name+'. '+(pupils.length-selected.length)+' élève(s) sans donnée dans les rubriques et la période choisies ont été ignorés. Relis l’ensemble avant impression.';
+}
 function printReport(){
  if(!lastReport){$('reportStatus').textContent='Génère d’abord un bilan.';return;}
  const w=window.open('','_blank');if(!w){$('reportStatus').textContent='Autorise les fenêtres contextuelles pour imprimer le bilan.';return;}
  w.document.open();w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(lastReport.title)+'</title><style>body{font:13px Arial,sans-serif;color:#26352d;margin:28px;line-height:1.5}.report-header{border-bottom:2px solid #476b57;padding-bottom:14px;margin-bottom:20px}.eyebrow{font-size:10px;letter-spacing:1px;color:#57715f}h1{font-size:24px;margin:6px 0}h2,h3{font-size:16px;color:#31543f}.report-section{margin:18px 0;break-inside:avoid}.report-item{border-bottom:1px solid #dfe6e0;padding:9px 0;break-inside:avoid}.report-item>div{display:flex;justify-content:space-between;gap:12px}.report-item time,.report-item small{font-size:11px;color:#64736a}.report-item p{margin:5px 0}.report-footer{margin-top:24px;padding-top:10px;border-top:1px solid #ddd;color:#69756d;font-size:10px}.report-meta{font-size:11px;color:#68776e}@media print{body{margin:14mm}}</style></head><body>'+lastReport.html+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),350);
 }
 $('reportClass').addEventListener('change',()=>{lastReport=null;$('reportPreview').hidden=true;fillStudents();$('reportStatus').textContent='Classe modifiée. Sélectionne un élève puis génère le bilan.';});
-$('reportGenerate').onclick=generate;$('reportPrint').onclick=printReport;
+$('reportGenerate').onclick=generate;$('reportPrint').onclick=printReport;$('reportGenerateClass').onclick=generateClassBatch;
 ['reportStart','reportEnd','reportStudent','reportIncludeObs','reportIncludeEval','reportIncludeFollow','reportIncludeDiscipline','reportIncludeSchool'].forEach(id=>$(id).addEventListener('change',()=>{if(lastReport)generate();}));
 function render(){if(!$('reportClass'))return;if(!$('reportStart').value)$('reportStart').value=(state.settings.schoolYear||'2026-2027').slice(0,4)+'-09-01';if(!$('reportEnd').value)$('reportEnd').value=today();fill();if($('reportPreview')&&!lastReport)$('reportPreview').hidden=true;}
 const oldShow=window.showView;window.showView=function(name){if(typeof oldShow==='function')oldShow(name);if(name==='reports')render();};
