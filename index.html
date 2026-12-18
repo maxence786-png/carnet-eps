@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css"><title>Carnet EPS</title>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><div class="brand-mark">CE</div><div class="brand-copy"><div class="brand-title"><strong>Carnet EPS</strong><span class="version-badge" aria-label="Version 4.9">V4.9</span></div><small>Ton espace de travail en EPS</small></div></div><button id="installBtn" class="ghost small" hidden>Installer</button></header>
+  <header class="topbar"><div class="brand"><div class="brand-mark">CE</div><div class="brand-copy"><div class="brand-title"><strong>Carnet EPS</strong><span class="version-badge" aria-label="Version 5.1">V5.1</span></div><small>Ton espace de travail en EPS</small></div></div><button id="installBtn" class="ghost small" hidden>Installer</button></header>
   <main>
     <section class="welcome"><div><p class="eyebrow">ESPACE PERSONNEL</p><h1>Bonjour !</h1><p class="muted">Tout ton suivi pédagogique, tes séances et tes outils au même endroit.</p></div><div class="offline-pill"><span></span> Données sur cet appareil</div></section>
     <nav class="tabs" aria-label="Navigation principale">
@@ -137,6 +137,12 @@
         <label>Format de rédaction<select id="appreciationStyle"><option value="bulletin">Appréciation de bulletin (développée)</option><option value="standard">Appréciation standard</option><option value="courte">Version courte</option></select></label>
         <div class="action-row"><button class="primary" id="appreciationGenerate">Générer une proposition</button></div>
         <p id="appreciationStatus" class="status-text" aria-live="polite">Choisis un élève et une période.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h3>Préparer les appréciations de la classe</h3><p class="muted">Une proposition par élève ayant des éléments sur la période. Chaque texte reste modifiable avant copie.</p></div></div>
+        <div class="action-row"><button class="secondary" id="appreciationGenerateBatch">Générer pour toute la classe</button><button class="secondary" id="appreciationCopyBatch">Copier toutes les appréciations</button></div>
+        <p id="appreciationBatchStatus" class="status-text" aria-live="polite">Choisis une classe et une période, puis lance la génération groupée.</p>
+        <textarea id="appreciationBatchText" rows="12" placeholder="Les appréciations de la classe apparaîtront ici. Chaque appréciation pourra être modifiée."></textarea>
       </div>
       <div class="panel">
         <div class="panel-head"><h3>Appréciation à relire et modifier</h3><span class="profile-count">Texte librement éditable</span></div>
