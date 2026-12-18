@@ -1,74 +1,95 @@
-
-/* Carnet EPS V2.6 — extension planning 2026-2027 */
-const PROGRAMMATION_GZIP_B64="H4sIADNBJWsC/+WaXW+bShCG/4rFtSvVWeAc9Y7vpHLiKsTVOYpy4dpIiZQ4kpNcRFX/e4EYmNmdWWCJZZpKlS8aWJb3nY9nl73+aa1f1/eZ9WU2tZ7uH5+frC/X19a/tzPn0+zz7eyzNbXS6HziWdOf1vxlu7kr/55487M09S6u8j87+d+sMHu4izfWzfTamkeXi+V/+f/ZUf7jrzaTYGHd3Eyt89WOuN0O85/T1Va+Oc5/vPXu8e3WbLfeZdXdyzi+XPxfXBTgJ3zNXvbXhEt/cZYWl3jgkim82S0ePF9t19muvPl7tt00zwAzFMVTkteH/KpfxRCKOP7fLE6Cxcl1Ebk6J7eiS+gkjDoirEZFs7KTLqI1U4JDuj54I/2oUM9web4oR3VjrFUtohPil6BDBz3RKeZytXnmfHGKZ31/vL/PXmVfPI0veK7wXemQ4hzz39GxYDyOHcAYKiOH+rV35eTWyV2x8186j+qbbb9jYDZeRXXOQkfqEZ2oUgEOJ3xSMtfr4oWXTr4tlpeTq8UyncyjdBJdpNFZcpG7UYyt6L2/TXhgJtA/NyILo1PYup8ILTWrloipGGwGZFzx/wxXCG3ReMO0pebCdLo3GZ28eX6a/cPyRZMZAa4BdOuiBUPBQ/ssNTy9YG7A1xO2zzd1kZXNjfC4uADC3qrI5veVje8sqPQdW82kS44MUfPm17Qm35Nh5LvaPmVExAePDz/u7Da2oyZa9hJ4u4bvwGUc31WXqAbtKaANfatwMaXfDy1QoghkQMCqQmXZIPO0ZJ9W7dC8lCwoRD1tG5dnqirfpZ5WvwUbQWrBqZJcg1tgXNzeaHfwVBkuR6FljMG9bAtGY9uh7KHzc5hvRjAMHs2FKO4odQLz4AUCCfMOv0zbP+0gTFy+ouiFbs10NGRMSSe4RQ8a1oSPR2cUh8lMGTGSm5kT0xxNeLmeEd3nNHwHwoq1X+qRFY1xiEdVHY4LUPnUEx69W4D2NfrRsioa233k0nhsNZNuGWOuJqRlMYiWqwUEjnZ11as0a1AqcJ+p79VAIKUqzAxmAQMs1hNyZbQhIX88URJFlP5UrKgiQqnxYQjS64WmpEQ6leV4UB6riMIRMjsrKFiIkkL2IVSNQB+SehhjSzsCokgyZeE+ZgVjMOtQthB5OMgsIwCmF2iqRxFMUw1S1YJjeiElc71WJ4aALxXBbsR4UIJYtaeloV5FLxEzAQhGNAHe0RjDgi65iDcSmJkQ1eRMIJfifNvTb6GjCGLNlhuebnXgBqxodGtHdVEPZQTSDdwRpjTj+4pU/I6uZ9IlVQboCSnXHkS5yoZlBLc9NEBXf0HEbaS5VcNz9UUc0DW9j15z6Bl3f9zAjHA/miCJJEh/upUVESH9AbkEmxalwHRUWKIyWxqUxyWiwZQdi/uiTryA4+NVKMdQ6hEUj//W0+ELPwgfU6jt7FEwDo8OYAeVdoNcMuJZZoml+BOhY1EMNIHNFwwp3PGNdPXyfCCahRtBMm/RZxFalw6MYCIm4w+PaYK0I/GGA9r3VJicENnTTIBW4Sjbo8sKG0KM2VJ300mGd0Jb2zgoiHr0AkcR3m3DVl1LkW1ELnjH1jFpTY5BOkKIdQZBLPttgshipfGqp4BizTExqZXWD+DAjbMEjK+HWbCC782yH1WXRNrZ6I20lDACbYViuGnRS5DrPdfnjixLY/LA9Ja4SsdiOkUTL2pZ4U9Wl7VIvUs+lqcBJrJ6NDFkyrR9TArGYNI7e0EnHm3SaTePjJC2TlU2CHF30JzMKzlHOc7q8wHYsqoYArRNBZJhqzYU0xb/fVKvliBNddTzaj1xdhS+cDBLLHPNtKUmQzYzE5ClTj2D9qRhsBabudN5HICRNYTt4U0VNDxbugdCE5YlD4rHrcXuqDomurRYDVcx//cbCjHKBJ42AAA=";
-let importedSchedule=[];
-async function decodeProgramming(){
+/* Carnet EPS V2.6 — planning et consultation du classeur 2026-2027 */
+let PROGRAMMATION=null, activePlanningItem=null;
+async function loadProgrammingSource(){
   try{
-    const raw=Uint8Array.from(atob(PROGRAMMATION_GZIP_B64),c=>c.charCodeAt(0));
+    const raw=Uint8Array.from(atob(window.CARNET_EPS_PROGRAMMATION_B64),c=>c.charCodeAt(0));
     const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
-    importedSchedule=JSON.parse(await new Response(stream).text());
-  }catch(err){console.error('Lecture du planning impossible',err);importedSchedule=[];}
+    PROGRAMMATION=JSON.parse(await new Response(stream).text());
+  }catch(e){console.error('Import programmation',e);PROGRAMMATION=null;}
+  renderMyTimetable();renderSourceDocument();
 }
-const CYCLE_DATES={1:'01/09/2026 – 16/10/2026',2:'02/11/2026 – 18/12/2026',3:'04/01/2027 – 05/02/2027',4:'22/02/2027 – 02/04/2027',5:'19/04/2027 – 03/07/2027'};
-let activePlanningItem=null;
-function flatImportedSchedule(){
-  const rows=[];
-  importedSchedule.forEach(c=>c.slots.forEach(slot=>{
-    const [time,week,days]=slot;
-    Object.entries(days).forEach(([day,entries])=>entries.forEach(entry=>rows.push({cycle:c.cycle,time,week,day,teacher:entry[0],className:entry[1],activity:entry[2]||''})));
-  }));
-  return rows;
-}
-function renderTimetable(){
-  const host=$('timetableList');if(!host)return;
-  const all=flatImportedSchedule(),cycle=$('timetableCycle')?.value||'all',day=$('timetableDay')?.value||'all',week=$('timetableWeek')?.value||'all';
-  const mine=all.filter(x=>x.teacher==='LEROUX'&&(cycle==='all'||String(x.cycle)===cycle)&&(day==='all'||x.day===day)&&(week==='all'||x.week===week));
-  const groups={};mine.forEach(x=>(groups[x.cycle]=groups[x.cycle]||[]).push(x));
-  host.innerHTML=Object.keys(groups).length?Object.entries(groups).map(([cy,items])=>'<section class="timetable-cycle"><div class="timetable-cycle-head"><div><strong>Cycle '+cy+'</strong><small>'+CYCLE_DATES[cy]+'</small></div><span>'+items.length+' créneau(x)</span></div>'+items.map(x=>'<button class="timetable-card" data-plan-index="'+all.indexOf(x)+'"><span class="timetable-day">'+x.day+' · '+x.time+'</span><strong>'+esc(x.className)+' · '+esc(x.activity||'Activité non précisée')+'</strong><span class="timetable-meta">'+x.week+' · '+x.teacher+'</span><span class="timetable-action">Saisir les observations →</span></button>').join('')+'</section>').join(''):'<p class="empty-state">Aucun créneau ne correspond à ces filtres.</p>';
-  host.querySelectorAll('[data-plan-index]').forEach(b=>b.onclick=()=>openPlanningObservation(all[Number(b.dataset.planIndex)]));
-  const count=$('timetableCount');if(count)count.textContent=mine.length+' créneau(x) affiché(s)';
-}
-function renderSourceSchedule(){
-  const host=$('sourceSchedule');if(!host)return;
-  const all=flatImportedSchedule(),cycle=$('sourceCycle')?.value||'1';
-  const rows=all.filter(x=>String(x.cycle)===cycle).sort((a,b)=>['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].indexOf(a.day)-['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].indexOf(b.day)||xTime(a.time)-xTime(b.time)||a.week.localeCompare(b.week));
-  const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
-  host.innerHTML=days.map(day=>{
-    const dayRows=rows.filter(x=>x.day===day);if(!dayRows.length)return '';
-    const slots=[...new Set(dayRows.map(x=>x.time+'|'+x.week))];
-    return '<section class="source-day"><h4>'+day+'</h4>'+slots.map(key=>{
-      const [time,week]=key.split('|'),entries=dayRows.filter(x=>x.time===time&&x.week===week);
-      return '<div class="source-slot"><strong>'+time+' · '+week+'</strong><div>'+entries.map(x=>'<span class="source-teacher"><b>'+esc(x.teacher)+'</b><small>'+esc(x.className)+(x.activity?' · '+esc(x.activity):'')+'</small><em>Salle non indiquée dans cette ligne</em></span>').join('')+'</div></div>';
+function allCycleRows(){return (PROGRAMMATION?.cycles||[]).flatMap(c=>c.records||[]);}
+function renderMyTimetable(){
+  const host=$('timetableList');if(!host||!PROGRAMMATION)return;
+  const cy=$('timetableCycle')?.value||'all',day=$('timetableDay')?.value||'all',week=$('timetableWeek')?.value||'all';
+  const all=allCycleRows(),rows=all.filter(x=>x.teacher==='LEROUX'&&(cy==='all'||String(x.cycle)===cy)&&(day==='all'||x.day===day)&&(week==='all'||x.week===week));
+  const groups={};rows.forEach(x=>(groups[x.cycle]=groups[x.cycle]||[]).push(x));
+  host.innerHTML=Object.keys(groups).length?Object.keys(groups).sort((a,b)=>Number(a)-Number(b)).map(k=>{
+    const title=PROGRAMMATION.cycles.find(c=>String(c.cycle)===k)?.title||('Cycle '+k);
+    return '<section class="timetable-cycle"><div class="timetable-cycle-head"><div><strong>Cycle '+k+'</strong><small>'+esc(title.replace(/^CYCLE \d+\s*:\s*/i,''))+'</small></div><span>'+groups[k].length+' créneau(x)</span></div>'+groups[k].map(x=>{
+      const idx=all.indexOf(x);
+      return '<button class="timetable-card" type="button" data-plan-index="'+idx+'"><span class="timetable-day">'+esc(x.day)+' · '+esc(x.time)+'</span><strong>'+esc(x.className)+' · '+esc(x.activity||'Activité non précisée')+'</strong><span class="timetable-meta">'+esc(x.week)+' · '+esc(x.teacher)+'</span><span class="timetable-room">Salle : non attribuée dans la grille source</span><span class="timetable-action">Saisir les observations →</span></button>';
     }).join('')+'</section>';
-  }).join('')||'<p class="muted">Aucune répartition renseignée pour ce cycle.</p>';
+  }).join(''):'<p class="empty-state">Aucun créneau ne correspond à ces filtres.</p>';
+  host.querySelectorAll('[data-plan-index]').forEach(b=>b.onclick=()=>openPlanningObservation(all[Number(b.dataset.planIndex)]));
+  const count=$('timetableCount');if(count)count.textContent=rows.length+' créneau(x) LEROUX affiché(s) · 5 cycles';
 }
-function xTime(t){return Number(String(t).split('h')[0])*60+Number((String(t).split('-')[0].split('h')[1]||'0'));}
 function openPlanningObservation(item){
   activePlanningItem=item;
-  const cls=state.classes.find(c=>c.name.toLocaleLowerCase('fr')===item.className.toLocaleLowerCase('fr'));
-  $('planningObsTitle').textContent=item.className+' · '+item.activity;
-  $('planningObsMeta').textContent='Cycle '+item.cycle+' · '+item.day+' · '+item.time+' · '+item.week+' · '+CYCLE_DATES[item.cycle];
+  const cls=state.classes.find(c=>String(c.name||'').trim().toLocaleLowerCase('fr')===String(item.className||'').trim().toLocaleLowerCase('fr'));
+  $('planningObsTitle').textContent=item.className+' · '+(item.activity||'Activité non précisée');
+  $('planningObsMeta').textContent='Cycle '+item.cycle+' · '+item.day+' · '+item.time+' · '+item.week;
   $('planningObsDate').value=new Date().toISOString().slice(0,10);
   const pupils=cls?state.students.filter(p=>p.classId===cls.id).sort((a,b)=>a.first.localeCompare(b.first,'fr')):[];
-  $('planningObsStudents').innerHTML=pupils.length?pupils.map(p=>'<div class="planning-pupil-note"><strong>'+esc(studentDisplay(p,pupils))+'</strong><textarea rows="2" data-plan-pupil="'+esc(p.id)+'" placeholder="Observation individuelle…"></textarea><div class="voice-line"><button type="button" class="secondary mini-btn" data-plan-dictate="'+esc(p.id)+'">🎙 Dicter</button><span class="muted" data-plan-status="'+esc(p.id)+'"></span></div></div>').join(''):'<p class="muted">'+(cls?'Aucun élève dans cette classe pour le moment.':'La classe n’existe pas encore dans ton carnet. Tu peux la créer dans « Classes & élèves » ; le planning restera consultable.')+'</p>';
+  $('planningObsStudents').innerHTML=cls?(pupils.length?pupils.map(p=>'<div class="planning-pupil-note"><strong>'+esc(studentDisplay(p,pupils))+'</strong><textarea rows="2" data-plan-pupil="'+esc(p.id)+'" placeholder="Observation individuelle…"></textarea><div class="voice-line"><button type="button" class="secondary mini-btn" data-plan-dictate="'+esc(p.id)+'">🎙 Dicter</button><span class="muted" data-plan-status="'+esc(p.id)+'"></span></div></div>').join(''):'<p class="muted">La classe '+esc(item.className)+' existe dans le planning mais aucun élève n’y est encore enregistré.</p>'):'<p class="muted">La classe '+esc(item.className)+' n’existe pas encore dans ton carnet. Tu peux la créer dans « Classes & élèves ». Le bilan collectif reste disponible.</p>';
   $('planningObsCollective').value='';$('planningObsCollectiveStatus').textContent='';
-  $('planningObsClassHint').textContent=cls?'Les observations seront reliées à '+item.className+'.':'Aucune classe/élève ne sera créée automatiquement.';
+  $('planningObsClassHint').textContent=cls?'Les notes individuelles seront reliées à '+item.className+'.':'Aucune classe ni aucun élève ne sera créé automatiquement.';
   $('planningObservationDialog').showModal();
-  $('planningObsStudents').querySelectorAll('[data-plan-dictate]').forEach(b=>b.onclick=()=>{const id=b.dataset.planDictate;const area=$('planningObsStudents').querySelector('[data-plan-pupil="'+id+'"]');const status=$('planningObsStudents').querySelector('[data-plan-status="'+id+'"]');startDictation(area,status);});
+  $('planningObsStudents').querySelectorAll('[data-plan-dictate]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.planDictate,area=$('planningObsStudents').querySelector('[data-plan-pupil="'+id+'"]'),status=$('planningObsStudents').querySelector('[data-plan-status="'+id+'"]');
+    startDictation(area,status);
+  });
   $('planningObsDictateCollective').onclick=()=>startDictation($('planningObsCollective'),$('planningObsCollectiveStatus'));
 }
 $('planningObsSave').onclick=async()=>{
   if(!activePlanningItem)return;
-  const item=activePlanningItem,cls=state.classes.find(c=>c.name.toLocaleLowerCase('fr')===item.className.toLocaleLowerCase('fr'));
-  const date=$('planningObsDate').value||new Date().toISOString().slice(0,10),pupils=$('planningObsStudents').querySelectorAll('[data-plan-pupil]');
-  let saved=0;
-  for(const area of pupils){const text=area.value.trim();if(!text)continue;await put('observations',{id:uid(),studentId:area.dataset.planPupil,classId:cls.id,date,type:'Observation de séance',text,cycleName:'Cycle '+item.cycle,sessionName:item.day+' '+item.time+' · '+item.week+' · '+item.activity,createdAt:new Date().toISOString(),source:'planning-entry'});saved++;}
-  const collective=$('planningObsCollective').value.trim();
-  if(collective){await put('observations',{id:uid(),studentId:'',classId:cls?.id||'',date,type:'Bilan collectif',text:collective,cycleName:'Cycle '+item.cycle,sessionName:item.day+' '+item.time+' · '+item.week+' · '+item.activity,createdAt:new Date().toISOString(),source:'planning-entry-collective'});saved++;}
-  $('planningObservationDialog').close();await load();alert(saved+' observation(s) enregistrée(s).');
+  const item=activePlanningItem,cls=state.classes.find(c=>String(c.name||'').trim().toLocaleLowerCase('fr')===String(item.className||'').trim().toLocaleLowerCase('fr'));
+  const date=$('planningObsDate').value||new Date().toISOString().slice(0,10),areas=$('planningObsStudents').querySelectorAll('[data-plan-pupil]');
+  const individual=Array.from(areas).filter(a=>a.value.trim()),collective=$('planningObsCollective').value.trim();
+  if(!individual.length&&!collective){alert('Ajoute au moins une observation individuelle ou un bilan collectif.');return;}
+  if(individual.length&&!cls){alert('La classe doit exister dans « Classes & élèves » pour enregistrer des observations individuelles.');return;}
+  for(const area of individual){
+    await put('observations',{id:uid(),studentId:area.dataset.planPupil,classId:cls.id,date,type:'Observation de séance',text:area.value.trim(),cycleId:'',cycleName:'Cycle '+item.cycle,sessionId:'',sessionName:item.day+' '+item.time+' · '+item.week+' · '+item.activity,createdAt:new Date().toISOString(),source:'planning-entry'});
+  }
+  if(collective){
+    await put('observations',{id:uid(),studentId:'',classId:cls?.id||'',date,type:'Bilan collectif',text:collective,cycleId:'',cycleName:'Cycle '+item.cycle,sessionId:'',sessionName:item.day+' '+item.time+' · '+item.week+' · '+item.activity,createdAt:new Date().toISOString(),source:'planning-entry-collective'});
+  }
+  $('planningObservationDialog').close();await load();alert((individual.length+(collective?1:0))+' observation(s) enregistrée(s).');
 };
-$('timetableCycle').onchange=renderTimetable;$('timetableDay').onchange=renderTimetable;$('timetableWeek').onchange=renderTimetable;$('sourceCycle').onchange=renderSourceSchedule;
-async function initImportedProgramming(){await decodeProgramming();renderTimetable();renderSourceSchedule();}
-initImportedProgramming();
-const _showViewV25=showView;
-showView=function(name){_showViewV25(name);if(name==='timetable')renderTimetable();if(name==='sourceDoc')renderSourceSchedule();};
+function renderSourceDocument(){
+  if(!PROGRAMMATION)return;
+  const host=$('sourceSchedule');if(!host)return;
+  const cy=$('sourceCycle')?.value||'1',day=$('sourceDay')?.value||'all',week=$('sourceWeek')?.value||'all',teacher=$('sourceTeacher')?.value||'all',q=($('sourceSearch')?.value||'').trim().toLocaleLowerCase('fr');
+  const rows=allCycleRows().filter(x=>(cy==='all'||String(x.cycle)===cy)&&(day==='all'||x.day===day)&&(week==='all'||x.week===week)&&(teacher==='all'||x.teacher===teacher)&&(!q||[x.teacher,x.className,x.activity,x.day,x.time].join(' ').toLocaleLowerCase('fr').includes(q)));
+  const days=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+  host.innerHTML=days.map(d=>{
+    const items=rows.filter(x=>x.day===d);if(!items.length)return '';
+    return '<section class="source-day"><h4>'+d+'</h4>'+items.sort((a,b)=>a.time.localeCompare(b.time,'fr')||a.teacher.localeCompare(b.teacher,'fr')).map(x=>'<article class="source-slot"><div class="source-slot-head"><strong>'+esc(x.time)+' · '+esc(x.week)+'</strong><span>'+esc(x.teacher)+'</span></div><div class="source-slot-details"><b>'+esc(x.className)+'</b><span>'+esc(x.activity||'Activité non précisée')+'</span><em>Salle non attribuée dans la grille source</em></div></article>').join('')+'</section>';
+  }).join('')||'<p class="empty-state">Aucun créneau ne correspond aux filtres.</p>';
+  $('sourceCount').textContent=rows.length+' affectation(s) affichée(s) sur '+allCycleRows().length+'.';
+  renderGeneralEdt();renderConfiguration();renderTennis();
+}
+function renderGeneralEdt(){
+  const host=$('edtSchedule');if(!host)return;
+  const rows=PROGRAMMATION.edt||[];
+  host.innerHTML=['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(d=>{
+    const items=rows.filter(x=>x.day===d);if(!items.length)return '';
+    return '<section class="source-day"><h4>'+d+'</h4>'+items.map(x=>'<article class="source-slot"><div class="source-slot-head"><strong>'+esc(x.time)+' · '+esc(x.week)+'</strong><span>'+esc(x.teacher)+'</span></div><div class="source-slot-details"><b>'+esc(x.className)+'</b><em>Emploi du temps général · salle non indiquée</em></div></article>').join('')+'</section>';
+  }).join('')||'<p class="muted">Aucune affectation dans l’EDT général.</p>';
+}
+function renderConfiguration(){
+  const host=$('sourceConfiguration');if(!host)return;
+  const cfg=PROGRAMMATION.configuration||{};
+  host.innerHTML='<div class="config-grid">'+(cfg.cycles||[]).map(c=>'<article class="config-card"><strong>'+esc(c.name)+'</strong><span>'+esc(c.start)+' → '+esc(c.end)+'</span></article>').join('')+'</div><h4>Enseignants référencés</h4><p class="source-chips">'+(PROGRAMMATION.teachers||[]).map(t=>'<span>'+esc(t)+'</span>').join('')+'</p><h4>Activités référencées</h4><div class="config-grid">'+Object.entries(cfg.activities||{}).map(([k,v])=>'<article class="config-card"><strong>'+esc(k)+'</strong><span>'+v.map(esc).join(' · ')+'</span></article>').join('')+'</div><div class="notice warning"><strong>Informations sur les installations</strong><p>'+esc(PROGRAMMATION.roomNotice||'Les salles ne sont pas renseignées de façon exploitable dans les affectations.')+'</p></div><h4>Contraintes et notes du classeur</h4><p class="source-constraints">'+esc(PROGRAMMATION.constraints||'Aucune note renseignée.')+'</p>';
+}
+function renderTennis(){
+  const host=$('tennisSchedule');if(!host)return;
+  const rows=(PROGRAMMATION.tennis||[]).filter(x=>x.day||x.time);
+  host.innerHTML=rows.length?'<div class="source-table-wrap"><table class="source-table"><thead><tr><th>Jour / date</th><th>Horaire</th><th>Semaine</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.day)+'</td><td>'+esc(x.time)+'</td><td>'+esc(x.week)+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">Aucun créneau de tennis renseigné.</p>';
+}
+['timetableCycle','timetableDay','timetableWeek'].forEach(id=>$(id)?.addEventListener('change',renderMyTimetable));
+['sourceCycle','sourceDay','sourceWeek','sourceTeacher'].forEach(id=>$(id)?.addEventListener('change',renderSourceDocument));
+$('sourceSearch')?.addEventListener('input',renderSourceDocument);
+const _showViewV26=showView;
+showView=function(name){_showViewV26(name);if(name==='timetable')renderMyTimetable();if(name==='sourceDoc')renderSourceDocument();};
+loadProgrammingSource();
