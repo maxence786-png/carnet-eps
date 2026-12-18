@@ -100,9 +100,9 @@ loadProgrammingSource();
 function parseScheduleDate(value){
   if(!value)return null;
   const s=String(value).trim();
-  let m=s.match(/^(\\d{1,2})[\\/.-](\\d{1,2})[\\/.-](\\d{4})$/);
+  let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
   if(m)return new Date(Number(m[3]),Number(m[2])-1,Number(m[1]));
-  m=s.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(m)return new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
   const d=new Date(s);return Number.isNaN(d.getTime())?null:d;
 }
@@ -113,7 +113,7 @@ function currentProgrammingCycle(){
   for(const p of periods){
     const start=parseScheduleDate(p.start),end=parseScheduleDate(p.end);
     if(start&&end&&today>=start&&today<=end){
-      const m=String(p.name||'').match(/(\\d+)/);
+      const m=String(p.name||'').match(/(\d+)/);
       if(m)return Number(m[1]);
     }
   }
