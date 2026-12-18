@@ -78,4 +78,13 @@ showView=function(name){baseShowView(name);if(name==='cahier')renderCahier();};
 const baseRender=render;
 render=function(){baseRender();renderCahier();};
 window.renderCahier=renderCahier;
+window.prefillCahierFromPlanning=function(data){
+ editingId='';showView('cahier');fillClasses();
+ $('cahierClass').value=data.classId||'';$('cahierDate').value=data.date||today();
+ $('cahierTitle').value=data.title||'';$('cahierObjective').value='';
+ $('cahierContent').value=data.content||'';$('cahierWork').value='';$('cahierHomework').value='';
+ buildText();$('cahierStatus').textContent='Brouillon prérempli depuis le planning. Complète le bilan et relis avant de copier dans Pronote.';
+ $('cahierOutput').scrollIntoView({behavior:'smooth',block:'center'});
+};
+
 })();
