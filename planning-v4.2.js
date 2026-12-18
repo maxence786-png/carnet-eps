@@ -33,6 +33,17 @@ function render(){
  const count=$('timetableCount');if(count)count.textContent=rows.length+' créneau(x) LEROUX · '+groups.length+' jour(s) affiché(s). Les semaines A et B restent distinctes.';
 }
 const baseRender=window.renderMyTimetable;
+$('planningObsCahier')?.addEventListener('click',()=>{
+ const item=window.activePlanningItem||null;
+ const dialog=document.getElementById('planningObservationDialog');
+ const title=document.getElementById('planningObsTitle')?.textContent||'';
+ const meta=document.getElementById('planningObsMeta')?.textContent||'';
+ const cls=state.classes.find(c=>String(c.name||'').trim().toLocaleLowerCase('fr')===String(item?.className||'').trim().toLocaleLowerCase('fr'));
+ if(!cls){alert('Crée d’abord la classe dans « Classes & élèves » pour rattacher le cahier de texte.');return;}
+ if(typeof window.prefillCahierFromPlanning!=='function')return;
+ window.prefillCahierFromPlanning({classId:cls.id,date:document.getElementById('planningObsDate')?.value||new Date().toISOString().slice(0,10),title,content:(item?.activity||'Séance EPS')+' — '+meta});
+ dialog?.close();
+});
 function base(){if(typeof baseRender==='function')baseRender();}
 window.renderMyTimetable=render;
 ['timetableCycle','timetableDay','timetableWeek'].forEach(id=>$(id)?.addEventListener('change',render));
