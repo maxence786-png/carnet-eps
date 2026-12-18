@@ -93,12 +93,12 @@ function smartDictate(){
   if(type)$('disciplineType').value=type;fields();
   const classes=state.classes.filter(c=>n.includes(String(c.name).toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'')));
   if(classes.length===1){$('disciplineClass').value=classes[0].id;fillPupils();}
-  const candidates=state.students.filter(p=>(!$('disciplineClass').value||p.classId===$('disciplineClass').value)&&n.includes(String(p.first+' '+p.last).toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,''))||(!$('disciplineClass').value&&n.includes(String(p.first).toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,''))));
+  const candidates=state.students.filter(p=>(!$('disciplineClass').value||p.classId===$('disciplineClass').value)&&n.includes(String(p.first).toLocaleLowerCase('fr').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]/g,'')));
   if(candidates.length===1){if(!$('disciplineClass').value){$('disciplineClass').value=candidates[0].classId;fillPupils();}$('disciplineStudent').value=candidates[0].id;}
   if(type==='mot')$('disciplineReminderDate').value=/semaine prochaine/i.test(phrase)?plus(today(),7):plus(today(),7);
   if(type==='colle'){const tm=phrase.match(/\\b(\\d{1,2})\\s*h\\s*(\\d{1,2})?\\b/i);if(tm)$('disciplineTime').value=String(tm[1]).padStart(2,'0')+':'+String(tm[2]||'00').padStart(2,'0');}
   if(/demain/i.test(phrase))$('disciplineDate').value=plus(today(),1);
-  if(/apres demain/i.test(phrase))$('disciplineDate').value=plus(today(),2);
+  if(n.includes('apresdemain'))$('disciplineDate').value=plus(today(),2);
   $('disciplineVoiceStatus').textContent=(type?'Type détecté. ':'')+(classes.length===1?'Classe détectée. ':'')+(candidates.length===1?'Élève détecté. ':'Vérifie la classe et l’élève.')+'Relis et complète les champs avant d’enregistrer.';
  };
  rec.onerror=e=>{$('disciplineVoiceStatus').textContent='Dictée interrompue : '+e.error+'.';};
