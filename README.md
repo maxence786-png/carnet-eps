@@ -189,3 +189,15 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Données consultées exclusivement dans le stockage local du navigateur ; aucune transmission externe.
 - Aucune migration IndexedDB et aucune suppression/modification des observations existantes.
 - Cache PWA renouvelé (V23).
+
+ 
+## V3.7 — suivi éducatif et disciplinaire
+
+- Nouvel espace dédié aux mots dans le carnet, heures de colle, rapports d'incident et exclusions.
+- Saisie au clavier ou dictée vocale avec relecture avant validation.
+- Association à une classe et à un élève ; dates, horaires et suivi complémentaire.
+- Rappel daté pour les mots à vérifier ; date et heure pour les retenues.
+- Échéances visibles sur l'accueil et dans le planning, avec accès au suivi complet.
+- Historique filtrable, modification, clôture et suppression d'une entrée.
+- Nouveau magasin IndexedDB disciplineRecords (migration incrémentale DB v6, sans toucher aux données existantes).
+- Cache PWA renouvelé (V24). Les rappels sont affichés dans l'application ; ils ne constituent pas une notification système en arrière-plan.
