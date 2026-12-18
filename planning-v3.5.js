@@ -28,7 +28,7 @@ function addNavigator(){
  }));
 }
 function renderCalendar(){
- const schedule=host();if(!schedule||!window.PROGRAMMATION)return;
+ const schedule=host();if(!schedule||typeof PROGRAMMATION==='undefined'||!PROGRAMMATION)return;
  addNavigator();
  const rows=filteredRows();
  const nav=document.getElementById('sourceWeekNavigator');
