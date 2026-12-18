@@ -1,4 +1,4 @@
-# Carnet EPS — Version 5.1
+# Carnet EPS — Version 5.5
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -329,3 +329,11 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Identification du nombre d'élèves sans données, sans leur attribuer de résultat.
 - Impression / PDF via la fenêtre d'impression du navigateur.
 - Traitement local uniquement, sans changement de base de données.
+
+
+## Nouveautés V5.2 à V5.5
+- Bilans de fin de cycle avec synthèse par critère et suivi individuel.
+- Analyse des compétences par classe et cycle, avec répartition descriptive des niveaux renseignés.
+- Suivi chronologique de progression d'un élève sur un critère, sans interprétation automatique en cas de niveaux personnalisés.
+- Générateur de documents individuels ou de synthèse de classe, avec choix des rubriques et période, aperçu et impression/PDF.
+- Les documents sont construits localement à partir des données déjà enregistrées. Aucun envoi automatique ni transmission à un service externe.
