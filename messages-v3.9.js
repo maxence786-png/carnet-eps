@@ -36,7 +36,7 @@ function makeDraft(){
  $('parentMessagePreview').hidden=false;$('parentMessageStatus').textContent=chosen.length+' observation(s) intégrée(s). Relis et adapte le message avant de le transmettre.';
 }
 async function copyValue(value){
- try{await navigator.clipboard.writeText(value);return true;}catch(e){const area=$('parentMessageBody');area.focus();area.select();try{return document.execCommand('copy');}catch(err){return false;}}
+ try{await navigator.clipboard.writeText(value);return true;}catch(e){const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();let ok=false;try{ok=document.execCommand('copy');}catch(err){}area.remove();return ok;}
 }
 $('parentMessageClass').addEventListener('change',()=>{fillStudents('');renderObservationChoices();$('parentMessagePreview').hidden=true;});
 $('parentMessageStudent').addEventListener('change',()=>{currentStudentId=$('parentMessageStudent').value;renderObservationChoices();$('parentMessagePreview').hidden=true;});
@@ -44,5 +44,5 @@ $('parentMessageGenerate').onclick=makeDraft;
 $('parentMessageCopySubject').onclick=async()=>{$('parentMessageStatus').textContent=await copyValue($('parentMessageSubject').value)?'Objet copié.':'Copie non disponible : sélectionne le texte manuellement.';};
 $('parentMessageCopyBody').onclick=async()=>{$('parentMessageStatus').textContent=await copyValue($('parentMessageBody').value)?'Message copié. Tu peux le coller dans NEO.':'Copie non disponible : sélectionne le texte manuellement.';};
 $('parentMessageCopyAll').onclick=async()=>{const t='Objet : '+$('parentMessageSubject').value+'\n\n'+$('parentMessageBody').value;let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){const area=$('parentMessageBody');area.value=t;area.focus();area.select();try{ok=document.execCommand('copy');}catch(err){}}$('parentMessageStatus').textContent=ok?'Objet et message copiés. Colle-les dans NEO.':'Sélectionne le texte pour le copier manuellement.';};
-window.openParentMessage=openParentMessage;
+window.openParentMessage=openParentMessage;window.renderParentMessages=renderParentMessages;
 })();
