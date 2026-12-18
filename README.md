@@ -241,3 +241,11 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Brouillons conservés localement, modifiables, recherchables, copiables dans Pronote ou exportables en fichier texte.
 - Aucun accès automatique à Pronote et aucun envoi distant.
 - Sauvegarde/restauration étendue aux brouillons du cahier de texte (IndexedDB version 8).
+
+
+## Version 4.2 — Planning hebdomadaire
+- Nouvelle vue calendrier du planning personnel, organisée du lundi au vendredi.
+- Lecture immédiate des horaires, classes, activités, cycles et alternance semaines A/B.
+- Recherche rapide par classe ou activité et filtres existants conservés.
+- Accès direct à la saisie des observations depuis chaque créneau.
+- Vue par cycle conservée en complément de la vue semaine.
