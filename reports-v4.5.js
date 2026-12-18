@@ -56,4 +56,15 @@ function render(){if(!$('reportClass'))return;if(!$('reportStart').value)$('repo
 const oldShow=window.showView;window.showView=function(name){if(typeof oldShow==='function')oldShow(name);if(name==='reports')render();};
 const oldRender=window.render;window.render=function(){if(typeof oldRender==='function')oldRender();render();};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+window.openStudentReport=function(studentId){
+ const pupil=state.students.find(x=>x.id===studentId);if(!pupil)return;
+ lastReport=null;showView('reports');fill();
+ $('reportClass').value=pupil.classId;fillStudents(studentId);$('reportStudent').value=studentId;
+ $('reportPreview').hidden=true;$('reportStatus').textContent='Élève sélectionné depuis sa fiche. Choisis la période et les rubriques, puis génère le bilan.';
+};
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-open-student-report]');if(!button)return;
+ window.openStudentReport(button.dataset.openStudentReport);
+});
+
 })();
