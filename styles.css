@@ -79,3 +79,6 @@ select{display:block;width:100%;margin-top:6px;border:1px solid #dce5de;border-r
 .roster-note-row>strong{padding-top:8px}
 .roster-note-row .quick-actions{grid-column:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 @media(max-width:520px){.roster-note-row{grid-template-columns:1fr}.roster-note-row .quick-actions{grid-column:1}}
+
+/* V2.0 — capture rapide depuis l'accueil */
+.home-capture{border-color:#dbe7dd}.home-capture-fields{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px}.home-capture-fields label{margin:6px 0}.home-capture textarea{width:100%;resize:vertical}.home-capture .quick-actions{margin-top:8px}.home-capture .capture-draft{background:#fbfdfb}@media(max-width:650px){.home-capture-fields{grid-template-columns:1fr}.home-capture-fields label{margin:4px 0}}

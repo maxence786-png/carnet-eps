@@ -13,7 +13,7 @@ async function load(){
 async function saveSettings(){await put('settings',{id:'main',...state.settings});}
 function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===name));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.view===name));if(name==='classes')renderClasses();if(name==='planning')renderPlanning();if(name==='followups')renderFollowups();}
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>showView(t.dataset.view)));document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.goto)));
-function render(){renderDashboard();renderClasses();renderPlanning();renderFollowups();$('schoolYear').value=state.settings.schoolYear||'';$('cycleCount').value=state.settings.cycleCount;$('sessionsPerCycle').value=state.settings.sessionsPerCycle;}
+function render(){renderDashboard();renderHomeCapture();renderClasses();renderPlanning();renderFollowups();$('schoolYear').value=state.settings.schoolYear||'';$('cycleCount').value=state.settings.cycleCount;$('sessionsPerCycle').value=state.settings.sessionsPerCycle;}
 function renderDashboard(){ $('statClasses').textContent=state.classes.length;$('statStudents').textContent=state.students.length;$('statCycles').textContent=state.cycles.length||state.settings.cycleCount;$('statSessions').textContent=state.cycles.reduce((n,c)=>n+(c.sessions||[]).length,0)||state.settings.cycleCount*state.settings.sessionsPerCycle;const host=$('dashboardClasses');host.className='class-grid';host.innerHTML='';if(!state.classes.length){host.className='empty-state';host.textContent='Aucune classe pour le moment. Ajoute ta première classe pour commencer.';return;}state.classes.forEach(c=>{const b=document.createElement('button');b.className='class-card';b.innerHTML=`<strong>${esc(c.name)}</strong><span>${state.students.filter(s=>s.classId===c.id).length} élève(s) · ${esc(c.year||'Année non précisée')}</span>`;b.onclick=()=>{selectedClassId=c.id;showView('classes');renderClasses();};host.append(b);});}
 function surnameInitial(value=''){
   const clean=String(value||'').trim().replace(/\\.$/,'');
@@ -25,6 +25,56 @@ function studentDisplay(p, classmates=[]){
   const collisions=classmates.filter(x=>x.first.toLocaleLowerCase('fr')===p.first.toLocaleLowerCase('fr')&&surnameInitial(x.last)===surnameInitial(p.last));
   return collisions.length>1?`${base} · ${collisions.findIndex(x=>x.id===p.id)+1}`:base;
 }
+function renderHomeCapture(){
+  const host=$('homeCapture');if(!host)return;
+  const classOptions=state.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  const sessions=state.cycles.flatMap(cy=>(cy.sessions||[]).map(se=>`<option value="${cy.id}|${se.id}">${esc(cy.name)} · ${esc(se.title||'Séance')}</option>`)).join('');
+  host.innerHTML=`<div class="home-capture-fields"><label>Classe<select id="homeCaptureClass"><option value="">Détection automatique depuis la dictée</option>${classOptions}</select></label><label>Date<input id="homeCaptureDate" type="date" value="${new Date().toISOString().slice(0,10)}"></label><label>Séance (facultatif)<select id="homeCaptureSession"><option value="">Aucune séance</option>${sessions}</select></label></div>
+  <label>Compte rendu (texte ou dictée)<textarea id="homeCaptureText" rows="4" placeholder="Ex. 5B, séance 3 : Lucas progresse dans ses déplacements. Emma doit être plus attentive. Le groupe a bien respecté les règles…"></textarea></label>
+  <label>Bilan collectif (facultatif)<textarea id="homeCaptureCollective" rows="2" placeholder="Ambiance générale, réussite collective, points à retravailler…"></textarea></label>
+  <div class="quick-actions"><button type="button" class="secondary" id="homeCaptureDictate">🎙 Dicter le compte rendu</button><button type="button" class="primary" id="homeCaptureAnalyze">Analyser et préparer</button></div><p class="voice-status muted" id="homeCaptureStatus">Aucune donnée ne sera enregistrée sans ta validation.</p><div id="homeCaptureReview"></div>`;
+  const capture=$('homeCaptureText'),status=$('homeCaptureStatus'),review=$('homeCaptureReview');
+  $('homeCaptureDictate').onclick=()=>startDictation(capture,status);
+  $('homeCaptureAnalyze').onclick=()=>{
+    const raw=capture.value.trim();if(!raw&&!$('homeCaptureCollective').value.trim()){status.textContent='Saisis ou dicte un compte rendu, ou renseigne le bilan collectif.';return;}
+    let chosen=state.classes.find(c=>c.id===$('homeCaptureClass').value), detected=false;
+    if(!chosen&&raw){const norm=normalizeSpeechName(raw);const hits=state.classes.filter(c=>{const n=normalizeSpeechName(c.name);return n&&new RegExp(`(^| )${n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?= |$)`).test(norm);});
+      if(hits.length===1){chosen=hits[0];detected=true;}else if(hits.length>1){status.textContent='Plusieurs classes semblent correspondre. Choisis explicitement la bonne classe.';return;}}
+    if(!chosen){status.textContent='Impossible d’identifier la classe avec certitude. Sélectionne-la dans la liste avant de continuer.';return;}
+    const pupils=state.students.filter(p=>p.classId===chosen.id);if(!pupils.length){status.textContent='Cette classe ne contient aucun élève. Ajoute ou importe d’abord sa liste.';return;}
+    const classPrefix=new RegExp('^\\s*'+chosen.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?:\\s*[,;:]\\s*(?:séance\\s*\\d+)?\\s*)?','i');
+    const analysisText=raw.replace(classPrefix,'').trim();
+    const matches=findNamedStudents(analysisText,pupils),drafts=[];
+    if(matches.length){
+      matches.forEach((m,i)=>{const next=matches[i+1]?.start??analysisText.length;const pupil=pupils.find(p=>p.id===m.studentId);const segment=analysisText.slice(m.start,next).replace(new RegExp('^'+pupil.first.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'').trim().replace(/^[,;:. -]+/,'');if(segment)drafts.push({text:segment,studentId:m.ambiguous?'':m.studentId,type:guessObservationType(segment),ambiguous:m.ambiguous});});
+    }else if(analysisText){drafts.push({text:analysisText,studentId:'',type:'Autre',unmatched:true});}
+    const collective=$('homeCaptureCollective').value.trim();
+    review.innerHTML=`<h4>Vérification — ${esc(chosen.name)}</h4><p class="muted">${detected?'Classe détectée automatiquement.':'Classe sélectionnée.'} Vérifie les propositions et attribue manuellement toute observation non reconnue. Rien n’est encore enregistré.</p>`;
+    const cards=[];
+    drafts.forEach(d=>{
+      const card=document.createElement('div');card.className='capture-draft';
+      const select=document.createElement('select');select.innerHTML='<option value="">À attribuer manuellement</option>'+pupils.map(p=>`<option value="${p.id}">${esc(studentDisplay(p,pupils))}</option>`).join('');select.value=d.studentId;
+      const type=document.createElement('select');['Réussite','Progression','Point à travailler','Engagement','Comportement','Technique','Tactique','Autre'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;type.append(o);});type.value=d.type;
+      const area=document.createElement('textarea');area.rows=2;area.value=d.text;
+      const lab=document.createElement('label');lab.textContent=d.ambiguous?'Prénom ambigu : choisis le bon élève':d.unmatched?'Élève non identifié : attribution obligatoire':'Élève';lab.append(select);
+      const tl=document.createElement('label');tl.textContent='Catégorie';tl.append(type);const al=document.createElement('label');al.textContent='Observation';al.append(area);card.append(lab,tl,al);review.append(card);cards.push({select,type,area});
+    });
+    const collectiveWrap=document.createElement('div');collectiveWrap.className='capture-draft';const collectiveTitle=document.createElement('strong');collectiveTitle.textContent='Bilan collectif';const collectiveArea=document.createElement('textarea');collectiveArea.rows=3;collectiveArea.value=collective;collectiveArea.placeholder='Bilan général de la classe…';collectiveWrap.append(collectiveTitle,collectiveArea);review.append(collectiveWrap);
+    const save=document.createElement('button');save.type='button';save.className='primary';save.textContent='Valider et enregistrer';save.onclick=async()=>{
+      const invalid=cards.some(x=>x.area.value.trim()&&!x.select.value);if(invalid){status.textContent='Attribue chaque observation individuelle à un élève avant de valider, ou efface la proposition qui ne convient pas.';return;}
+      const date=$('homeCaptureDate').value||new Date().toISOString().slice(0,10),sessionValue=$('homeCaptureSession').value;
+      for(const d of cards){if(d.area.value.trim())await saveClassObservation(chosen,d.select.value,d.area.value.trim(),date,sessionValue,d.type.value);}
+      if(collectiveArea.value.trim())await saveCollectiveObservation(chosen,collectiveArea.value.trim(),date,sessionValue);
+      const count=cards.filter(d=>d.area.value.trim()).length+(collectiveArea.value.trim()?1:0);capture.value='';$('homeCaptureCollective').value='';review.innerHTML='';status.textContent=`${count} élément(s) enregistré(s) pour ${chosen.name}.`;await load();
+    };
+    review.append(save);status.textContent=`${drafts.length} proposition(s) individuelle(s) et un bilan collectif à vérifier.`;
+  };
+}
+async function saveCollectiveObservation(c,text,date,sessionValue){
+  const [cycleId,sessionId]=sessionValue?sessionValue.split('|'):['',''];const cycle=state.cycles.find(x=>x.id===cycleId),session=cycle?.sessions?.find(x=>x.id===sessionId);
+  await put('observations',{id:uid(),studentId:'',classId:c.id,date:date||new Date().toISOString().slice(0,10),type:'Bilan collectif',text,cycleId:cycle?.id||'',cycleName:cycle?.name||'',sessionId:session?.id||'',sessionName:session?.title||'',createdAt:new Date().toISOString(),source:'home-capture-collective'});
+}
+
 function renderClasses(){const list=$('classList');list.innerHTML='';if(!state.classes.length){list.className='class-list empty-state';list.textContent='Aucune classe créée.';}else{list.className='class-list';state.classes.forEach(c=>{const b=document.createElement('button');b.className='class-row'+(selectedClassId===c.id?' selected':'');b.innerHTML=`<span><strong>${esc(c.name)}</strong><small>${state.students.filter(s=>s.classId===c.id).length} élève(s)</small></span><span>›</span>`;b.onclick=()=>{selectedClassId=c.id;renderClasses();};list.append(b);});}const detail=$('classDetail'),c=state.classes.find(x=>x.id===selectedClassId);if(!c){detail.innerHTML='<div class="empty-placeholder"><div class="placeholder-icon">♧</div><h3>Sélectionne une classe</h3><p class="muted">Tu pourras y importer une liste d’élèves ou les ajouter manuellement.</p></div>';return;}const pupils=state.students.filter(s=>s.classId===c.id).sort((a,b)=>a.first.localeCompare(b.first,'fr')||a.last.localeCompare(b.last,'fr'));detail.innerHTML=`<div class="detail-title"><div><p class="eyebrow">CLASSE SÉLECTIONNÉE</p><h3>${esc(c.name)}</h3><p class="muted">${esc(c.year||'Année non précisée')} · ${pupils.length} élève(s)</p></div><button class="mini-btn" id="renameClass">Modifier</button></div><div class="student-actions"><button class="primary" id="addStudent">+ Ajouter un élève</button><label class="secondary file-label">Importer CSV<input type="file" id="csvInput" accept=".csv,text/csv" hidden></label><button class="mini-btn" id="deleteClass">Supprimer la classe</button></div><div class="quick-entry panel-sub">
   <div class="panel-head"><div><h4>Observation rapide</h4><p class="muted">Note individuelle pendant ou après le cours.</p></div></div>
   <form id="quickObservationForm">

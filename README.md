@@ -53,3 +53,11 @@ Cette version comprend la gestion des classes/élèves, les observations individ
 - Catégorisation indicative des observations, modifiable avant validation.
 - Saisie/dictée individuelle rapide à côté de chaque élève.
 - Aucune observation issue de la dictée générale n'est enregistrée sans validation explicite.
+
+
+## Version 2.0
+- Ajout d'une capture rapide depuis l'accueil : saisie ou dictée d'un compte rendu, sélection ou détection de la classe, association facultative à une séance.
+- Proposition de répartition des observations par élève avec catégorie suggérée et vérification manuelle obligatoire avant enregistrement.
+- Ajout d'un champ distinct pour le bilan collectif, conservé dans l'historique de la classe sans être attribué à un élève.
+- Les propositions non attribuées ou les prénoms ambigus doivent être corrigés manuellement. La classification repose sur des règles locales simples, pas sur une IA distante.
+- Les données restent stockées dans IndexedDB sur l'appareil. Exporter une sauvegarde avant toute mise à jour importante.
