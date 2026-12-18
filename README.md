@@ -167,3 +167,14 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Mise en page adaptée au téléphone et à la tablette.
 - Le planning source, les affectations et les données locales ne sont pas modifiés.
 - Cache PWA renouvelé (V21).
+
+
+## V3.5 — calendrier hebdomadaire et semaines A/B
+
+- Ajout d'une vue calendrier regroupée par jour, avec les horaires, classes, activités, cycles et enseignants.
+- Navigation rapide entre l'ensemble des créneaux, la semaine A et la semaine B ; les filtres cycle, jour, collègue et recherche restent appliqués.
+- Les créneaux de LEROUX ouvrent directement la saisie des observations ; les créneaux des collègues restent consultables sans action d'écriture.
+- Présentation responsive en colonnes sur grand écran et en liste sur téléphone.
+- Les jours et semaines sont ceux du classeur source : aucune date ni salle n'est inventée.
+- Aucune modification du stockage local ou des données élèves.
+- Cache PWA renouvelé (V22).
