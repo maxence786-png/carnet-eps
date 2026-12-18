@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css"><title>Carnet EPS</title>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><div class="brand-mark">CE</div><div class="brand-copy"><div class="brand-title"><strong>Carnet EPS</strong><span class="version-badge" aria-label="Version 3.9">V3.9</span></div><small>Ton espace de travail en EPS</small></div></div><button id="installBtn" class="ghost small" hidden>Installer</button></header>
+  <header class="topbar"><div class="brand"><div class="brand-mark">CE</div><div class="brand-copy"><div class="brand-title"><strong>Carnet EPS</strong><span class="version-badge" aria-label="Version 4.0">V4.0</span></div><small>Ton espace de travail en EPS</small></div></div><button id="installBtn" class="ghost small" hidden>Installer</button></header>
   <main>
     <section class="welcome"><div><p class="eyebrow">ESPACE PERSONNEL</p><h1>Bonjour !</h1><p class="muted">Tout ton suivi pédagogique, tes séances et tes outils au même endroit.</p></div><div class="offline-pill"><span></span> Données sur cet appareil</div></section>
     <nav class="tabs" aria-label="Navigation principale">
@@ -43,19 +43,26 @@
       </div>
     </section>
     <section id="parentMessages" class="view">
-      <div class="section-heading"><div><p class="eyebrow">COMMUNICATION AVEC LES FAMILLES</p><h2>Messages aux parents</h2><p class="muted">Prépare un message à partir des observations déjà enregistrées, sans envoyer de données vers un service externe.</p></div></div>
-      <div class="notice"><strong>Fonctionnement avec NEO</strong><p>Cette première version prépare le texte localement. Elle ne se connecte pas à ton compte NEO et n'envoie aucun message. Tu choisis le parent dans la messagerie NEO, puis tu colles le texte après relecture.</p></div>
-      <div class="panel"><h3>1. Choisir l'élève et les observations</h3>
+      <div class="section-heading"><div><p class="eyebrow">COMMUNICATION AVEC LES FAMILLES</p><h2>Messages aux parents</h2><p class="muted">Prépare, conserve et retrouve les messages liés au suivi des élèves.</p></div></div>
+      <div class="notice"><strong>Envoi avec NEO</strong><p>Le message est préparé et conservé localement. Ouvre la messagerie NEO, choisis le bon parent, colle le texte, puis reviens ici pour marquer le message comme envoyé. L'application ne se connecte pas à NEO et ne prétend jamais envoyer un message à ta place.</p></div>
+      <div class="panel">
+        <div class="panel-head"><div><h3>1. Préparer un message</h3><p class="muted">Les observations sélectionnées servent de base factuelle. Relis et adapte toujours le brouillon.</p></div></div>
         <div class="observation-fields"><label>Classe<select id="parentMessageClass"><option value="">Choisir une classe</option></select></label><label>Élève<select id="parentMessageStudent"><option value="">Choisir un élève</option></select></label></div>
-        <p class="muted">Les trois observations les plus récentes sont présélectionnées. Tu peux modifier la sélection.</p><div id="parentMessageObservations" class="parent-observation-list"><p class="muted">Choisis un élève.</p></div>
-        <div class="observation-fields"><label>Formule d'appel<input id="parentMessageGreeting" value="Madame, Monsieur"></label><label>Signature<input id="parentMessageSignature" placeholder="Ton nom / professeur d'EPS"></label></div>
+        <div class="observation-fields"><label>Type de message<select id="parentMessageTemplate"><option value="general">Point de suivi général</option><option value="progress">Progrès / réussite</option><option value="effort">Investissement / efforts</option><option value="behavior">Comportement / cadre de travail</option><option value="incident">Situation à échanger</option><option value="congratulation">Félicitations</option></select></label><label>Formule d'appel<input id="parentMessageGreeting" value="Madame, Monsieur"></label></div>
+        <label>Observations à intégrer</label><p class="muted small-text">Les trois plus récentes sont présélectionnées. Tu peux modifier la sélection.</p>
+        <div id="parentMessageObservations" class="parent-observation-list"><p class="muted">Choisis un élève.</p></div>
+        <label>Signature<input id="parentMessageSignature" placeholder="Nom / professeur d'EPS"></label>
         <button type="button" class="primary" id="parentMessageGenerate" disabled>Générer le brouillon</button>
       </div>
-      <div class="panel" id="parentMessagePreview" hidden><h3>2. Relire et modifier le message</h3>
+      <div class="panel" id="parentMessagePreview" hidden><div class="panel-head"><h3>2. Relire et modifier</h3></div>
         <label>Objet<input id="parentMessageSubject"></label><label>Message<textarea id="parentMessageBody" rows="12" placeholder="Le message apparaîtra ici…"></textarea></label>
-        <div class="action-row"><button type="button" class="secondary" id="parentMessageCopySubject">Copier l'objet</button><button type="button" class="secondary" id="parentMessageCopyBody">Copier le message</button><button type="button" class="primary" id="parentMessageCopyAll">Copier l'ensemble</button></div>
-        <p class="muted">Avant l'envoi, vérifie les faits, le ton, l'objet et surtout le destinataire sélectionné dans NEO.</p>
+        <div class="action-row"><button type="button" class="primary" id="parentMessageSave">Enregistrer le brouillon</button><button type="button" class="secondary" id="parentMessageCopySubject">Copier l'objet</button><button type="button" class="secondary" id="parentMessageCopyBody">Copier le message</button><button type="button" class="secondary" id="parentMessageCopyAll">Copier l'ensemble</button></div>
+        <p class="muted small-text">Après l'envoi manuel dans NEO, retrouve le message dans l'historique ci-dessous et marque-le comme envoyé.</p>
       </div><p class="status-text" id="parentMessageStatus" aria-live="polite"></p>
+      <div class="panel"><div class="panel-head"><div><h3>3. Historique des communications</h3><p class="muted">Brouillons, messages copiés et envois confirmés manuellement.</p></div><strong id="parentMessageCount" class="profile-count">0 message</strong></div>
+        <div class="observation-fields"><label>Filtrer par classe<select id="parentMessageFilterClass"><option value="">Toutes les classes</option></select></label><label>Filtrer par état<select id="parentMessageFilterStatus"><option value="">Tous les états</option><option value="draft">Brouillon</option><option value="copied">Copié pour NEO</option><option value="sent">Envoyé</option></select></label></div>
+        <div id="parentMessageHistory" class="parent-message-history"><p class="muted">Aucun message enregistré.</p></div>
+      </div>
     </section>
     <section id="discipline" class="view">
 <div class="section-heading"><div><p class="eyebrow">SUIVI ÉDUCATIF & VIE SCOLAIRE</p><h2>Mots, colles & incidents</h2><p class="muted">Centralise les mots à vérifier, les retenues, les rapports et les exclusions. Données conservées sur cet appareil.</p></div><button class="primary" id="disciplineNewBtn">+ Nouvelle entrée</button></div>
@@ -106,7 +113,7 @@
       <div class="panel"><h3>Importer une liste d'élèves</h3><p class="muted">Depuis Excel ou Numbers, exporte d'abord la liste au format CSV. Colonnes reconnues : nom, prénom (ou prenom). Tu pourras vérifier les élèves avant de les enregistrer.</p><p class="muted small-text">Conseil : évite d'ajouter des informations sensibles ou médicales dans cette application.</p></div>
       <div class="notice warning"><strong>À savoir sur les données scolaires</strong><p>Le stockage local réduit les transferts, mais ne suffit pas à garantir la conformité RGPD. Avant d'utiliser l'application avec de vraies données d'élèves, fais valider son usage par la direction et le DPO de ton établissement. Ne transmets pas de données nominatives à un service d'IA non validé.</p></div>
       <div class="panel danger-zone"><h3>Réinitialiser l'application</h3><p class="muted">Supprime toutes les classes, élèves, cycles, séances et périodes enregistrés sur cet appareil. Pense à exporter une sauvegarde avant.</p><button class="danger" id="resetBtn">Effacer toutes les données</button></div>
-      <p class="footer-note">Carnet EPS · V3.9 · Application en développement</p>
+      <p class="footer-note">Carnet EPS · V4.0 · Application en développement</p>
     </section>
   </main>
   <dialog id="planningObservationDialog"><div class="dialog-head"><h3 id="planningObsTitle">Saisie de séance</h3><button type="button" class="icon-btn" onclick="document.getElementById('planningObservationDialog').close()" aria-label="Fermer">✕</button></div><p id="planningObsMeta" class="muted"></p><label>Date de l’observation<input id="planningObsDate" type="date"></label><p id="planningObsClassHint" class="muted"></p><div id="planningObsStudents" class="planning-pupil-list"></div><label>Bilan collectif<textarea id="planningObsCollective" rows="3" placeholder="Ambiance, réussites et points à retravailler…"></textarea></label><div class="voice-line"><button type="button" class="secondary mini-btn" id="planningObsDictateCollective">🎙 Dicter le bilan</button><span id="planningObsCollectiveStatus" class="muted"></span></div><div class="dialog-actions"><button type="button" class="secondary" onclick="document.getElementById('planningObservationDialog').close()">Annuler</button><button type="button" class="primary" id="planningObsSave">Valider et enregistrer</button></div></dialog>
