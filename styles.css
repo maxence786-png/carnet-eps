@@ -603,3 +603,11 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
 .calendar-slot-event{border-left-color:#c18a32}.calendar-slot-event:has(small:first-of-type){background:#fff9ed}
 .calendar-slot-event strong{font-size:13px}.calendar-slot-event small{font-size:11px;line-height:1.35}
 @media(max-width:600px){.calendar-import-box{align-items:stretch}.calendar-import-label{flex-direction:column;align-items:flex-start}.calendar-import-label input{max-width:100%;width:100%}}
+
+
+/* V5.9 — espace professeur principal */
+.pp-main-select{display:grid;gap:12px}.pp-select-row{display:flex;gap:9px;flex-wrap:wrap}.pp-select-row select{flex:1;min-width:170px}
+.pp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.pp-stats article{background:#fff;border:1px solid #e6ece7;border-radius:13px;padding:13px}.pp-stats span{display:block;color:#718078;font-size:11px}.pp-stats strong{display:block;color:#214b3a;font-size:23px;margin-top:5px}
+.pp-record-list{display:grid;gap:8px;margin-top:12px}.pp-record{border:1px solid #e7ece8;border-radius:11px;padding:12px;background:#fbfcfb}.pp-record>div:first-child{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.pp-record strong{font-size:13px;color:#294c3a}.pp-record span,.pp-record small{font-size:11px;color:#718078}.pp-record p{font-size:12px;line-height:1.5;margin:7px 0;white-space:pre-wrap}.pp-list-heading{margin-top:20px}.pp-list-heading h4{font-size:13px;margin:0}.pp-upload{display:inline-flex!important;margin:6px 0}.pp-upload input{display:block!important;max-width:100%;margin-left:8px}.pp-ai-panel .notice{margin:12px 0}.pp-ai-panel textarea[readonly]{background:#f4f7f4}
+@media(max-width:650px){.pp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-select-row{display:grid}.pp-select-row button{width:100%}.pp-record>div:first-child{display:block}.pp-record span{display:block;margin-top:4px}}
