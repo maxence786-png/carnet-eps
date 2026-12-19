@@ -1,0 +1,11 @@
+{
+  "appId": "fr.maxence786.carneteps",
+  "appName": "Carnet EPS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
