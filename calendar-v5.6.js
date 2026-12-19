@@ -37,6 +37,13 @@ function parseCapture(){
  else if(dur){const n=Number(dur[1].replace(',','.'));$('calendarEventDuration').value=String(Math.max(15,Math.min(720,/h|heure/i.test(dur[2])?Math.round(n*60):Math.round(n))));}
  else if(tm.length>1){const a=timeMinutes(tm[0]),b=timeMinutes(tm[1]);if(b>a)$('calendarEventDuration').value=String(b-a);}
  if(!$('calendarEventTitle').value.trim()){let clean=text.replace(/\b(aujourd'hui|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b/gi,'').replace(/\b\d{1,2}\s+(?:janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)(?:\s+\d{4})?\b/gi,'').replace(/\b\d{1,2}[\/.\-]\d{1,2}(?:[\/.\-]\d{2,4})?\b/g,'').replace(/\b\d{1,2}\s*(?:h|:)\s*\d{0,2}\b/gi,'').replace(/\b(pendant\s+)?\d+(?:[,.]\d+)?\s*(?:h|heures?|minutes?|min)\b/gi,'').replace(/\b(de|du|le|la|à|a|au|aux|prochain|prochaine)\b/gi,' ').replace(/\s+/g,' ').replace(/[,.]$/,'').trim();$('calendarEventTitle').value=clean.charAt(0).toLocaleUpperCase('fr')+clean.slice(1);}
+ const lower=text.toLocaleLowerCase('fr');
+ if(/\b(conseil|réunion|reunion|commission|équipe|equipe|parents-professeurs)\b/.test(lower))$('calendarEventType').value='meeting';
+ else if(/\b(sortie|voyage|cross|spectacle|forum|journée portes ouvertes)\b/.test(lower))$('calendarEventType').value='outing';
+ else if(/\b(formation|stage|inspection|animation pédagogique)\b/.test(lower))$('calendarEventType').value='training';
+ else if(/\b(kermesse|cérémonie|ceremonie|journée|journee|fête|fete|événement|evenement)\b/.test(lower))$('calendarEventType').value='school';
+ const place=text.match(/\b(?:au|à la|dans la|salle)\s+([\p{L}][\p{L}' -]{1,35})/iu);
+ if(place&&!$('calendarEventPlace').value)$('calendarEventPlace').value=place[1].trim().replace(/[,.]$/,'');
  const missing=[];if(!$('calendarEventDate').value)missing.push('date');if(!$('calendarEventStart').value)missing.push('heure');if(!$('calendarEventTitle').value.trim())missing.push('nom');
  $('calendarEventStatus').textContent=(date||tm.length?'Informations détectées. ':'')+(missing.length?'À compléter : '+missing.join(', ')+'.':'Vérifie les champs avant d’enregistrer.');
 }
