@@ -97,9 +97,9 @@ async function importICSFile(file){
  const existing=new Map((state.calendarEvents||[]).filter(e=>e.icsUid).map(e=>[e.icsUid,e]));let added=0,updated=0,ignored=0;
  for(const e of parsed){if(e.uid&&existing.has(e.uid)){const old=existing.get(e.uid);await put('calendarEvents',{...old,...e,id:old.id,icsUid:e.uid,importSource:'Pronote',updatedAt:new Date().toISOString()});updated++;existing.delete(e.uid);continue;}
  if(e.uid&&(state.calendarEvents||[]).some(x=>x.icsUid===e.uid)){ignored++;continue;}
- const id=uid();await put('calendarEvents',{id,...e,icsUid:e.uid||'',importSource:'Pronote',repeat:'none',repeatUntil:'',reminder:0,createdAt:new Date().toISOString()});added++;
+ const id=uid(),stableUid=e.uid||('pronote-'+[e.title,e.date,e.startTime].join('|').toLocaleLowerCase('fr'));e.uid=stableUid;if((state.calendarEvents||[]).some(x=>x.icsUid===stableUid)){ignored++;continue;}await put('calendarEvents',{id,...e,icsUid:stableUid,importSource:'Pronote',repeat:'none',repeatUntil:'',reminder:0,createdAt:new Date().toISOString()});added++;
  }
- await load();renderAll();status.textContent=parsed.length+' événement(s) lu(s) : '+added+' ajouté(s), '+updated+' actualisé(s), '+ignored+' ignoré(s). Les autres événements ont été conservés.';file.value='';
+ await load();renderAll();status.textContent=parsed.length+' événement(s) lu(s) : '+added+' ajouté(s), '+updated+' actualisé(s), '+ignored+' ignoré(s). Les autres événements ont été conservés.';$('calendarIcsFile').value='';
  }catch(err){status.textContent='Impossible de lire ce fichier .ics. Vérifie son format puis réessaie.';}
 }
 function renderWeek(){
