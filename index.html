@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css"><title>Carnet EPS</title>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><div class="brand-mark">CE</div><div class="brand-copy"><div class="brand-title"><strong>Carnet EPS</strong><span class="version-badge" aria-label="Version 5.9">V5.9</span></div><small>Ton espace de travail en EPS</small></div></div><button id="installBtn" class="ghost small" hidden>Installer</button></header>
+  <header class="topbar"><div class="brand"><div class="brand-mark">CE</div><div class="brand-copy"><div class="brand-title"><strong>Carnet EPS</strong><span class="version-badge" aria-label="Version 5.10">V5.10</span></div><small>Ton espace de travail en EPS</small></div></div><div class="topbar-actions"><button type="button" id="topAIKeyBtn" class="topbar-action">Clé API IA</button><button type="button" id="topBackupBtn" class="topbar-action">Sauvegarde</button><button id="installBtn" class="ghost small" hidden>Installer</button></div></header>
   <main>
     <section class="welcome"><div><p class="eyebrow">ESPACE PERSONNEL</p><h1>Bonjour !</h1><p class="muted">Tout ton suivi pédagogique, tes séances et tes outils au même endroit.</p></div><div class="offline-pill"><span></span> Données sur cet appareil</div></section>
     <nav class="tabs" aria-label="Navigation principale">
@@ -235,4 +235,21 @@
 <script src="app.js"></script><script src="programmation-data.js"></script><script src="planning-v2.6-addon.js"></script><script src="evolution-v2.9-v3.3.js"></script><script src="planning-v3.5.js"></script><script src="observations-v3.6.js"></script><script src="discipline-v3.7.js"></script><script src="messages-v3.9.js"></script><script src="cahier-v4.1.js"></script><script src="planning-v4.2.js"></script><script src="reports-v4.5.js"></script><script src="appreciations-v5.0.js"></script>
 <script src="cycle-reports-v5.2.js"></script><script src="analysis-v5.3-v5.5.js"></script>
 <script src="calendar-v5.6.js"></script><script src="suivi-pp-v5.9.js"></script>
+
+  <dialog id="aiKeyDialog" class="top-dialog">
+    <div class="dialog-head"><div><p class="eyebrow">CONFIGURATION IA</p><h3>Clé API IA</h3></div><button type="button" class="icon-btn" id="closeAIKeyDialog" aria-label="Fermer">✕</button></div>
+    <p class="muted">Renseigne ta clé API Google Gemini pour préparer l’activation des fonctions IA. Elle reste enregistrée dans le stockage local de ce navigateur et n’est pas incluse dans les sauvegardes.</p>
+    <label>Clé API Gemini<div class="api-key-field"><input id="aiApiKeyInput" type="password" autocomplete="off" placeholder="AIza…"><button type="button" class="secondary mini-btn" id="toggleAIKeyVisibility">Afficher</button></div></label>
+    <div class="action-row"><button type="button" class="primary" id="saveAIKeyBtn">Enregistrer la clé</button><button type="button" class="secondary" id="testAIKeyBtn">Tester la connexion</button><button type="button" class="danger" id="deleteAIKeyBtn">Supprimer</button></div>
+    <p id="aiKeyStatus" class="status-text" aria-live="polite">Aucune clé chargée.</p>
+    <p class="muted small-text">La clé est stockée sur cet appareil, pas dans GitHub ni dans les fichiers de sauvegarde. Toute fonction IA qui l’utilisera devra envoyer sa requête au fournisseur concerné. Ne partage jamais cette clé.</p>
+  </dialog>
+  <dialog id="backupQuickDialog" class="top-dialog">
+    <div class="dialog-head"><div><p class="eyebrow">DONNÉES LOCALES</p><h3>Sauvegarde</h3></div><button type="button" class="icon-btn" id="closeBackupDialog" aria-label="Fermer">✕</button></div>
+    <p class="muted">Exporte une copie de tes classes, élèves, suivis, rendez-vous, appréciations et documents pour les conserver en lieu sûr ou les restaurer plus tard.</p>
+    <div class="quick-backup-actions"><button type="button" class="primary" id="quickExportBtn">Exporter une sauvegarde</button><button type="button" class="secondary" id="quickImportBtn">Importer une sauvegarde</button></div>
+    <p class="muted small-text">La clé API IA n’est volontairement jamais intégrée au fichier de sauvegarde.</p>
+  </dialog>
+  <script src="top-controls-v5.10.js"></script>
+
 </body></html>
