@@ -5,6 +5,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
 const fmt=d=>d?new Date(d+'T12:00:00').toLocaleDateString('fr-FR'):'Date non précisée';
+async function copyText(text){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true;}}catch{}const area=document.createElement('textarea');area.value=text;document.body.append(area);area.select();let ok=false;try{ok=document.execCommand('copy');}catch{}area.remove();return ok;}
 const currentClass=()=>state.classes.find(c=>c.id===state.settings.mainClassId)||null;
 const pupils=()=>state.students.filter(p=>p.classId===currentClass()?.id).sort((a,b)=>a.first.localeCompare(b.first,'fr')||a.last.localeCompare(b.last,'fr'));
 let activeDocId='';
@@ -94,7 +95,7 @@ $('ppPrepareAI').onclick=async()=>{
  const roster=pupils();const anonymize=new Map(roster.map((p,i)=>[p.id,'Élève '+(i+1)]));
  const content=rows.map(r=>'- '+(r.studentId?(anonymize.get(r.studentId)||'Élève')+' · ':'')+(r.subject||'Matière')+' · '+(r.period||'Période non précisée')+' : '+r.text).join('\n');
  const prompt='Tu es un assistant de rédaction pédagogique. À partir exclusivement des appréciations ci-dessous, rédige une appréciation générale de la classe '+cls.name+' pour le conseil de classe. Fais une synthèse équilibrée des points forts collectifs, des axes de progrès et de la dynamique de travail. Ne crée aucun fait, ne déduis aucun diagnostic et ne cite aucun élève. Si les appréciations sont contradictoires ou insuffisantes, signale-le. Propose une version concise (4 à 6 phrases) et une version plus détaillée. Les identifiants Élève 1, Élève 2… sont anonymisés : ne cherche pas à les réidentifier.\n\nAPPRÉCIATIONS FOURNIES :\n'+content+'\n\nRédige uniquement à partir de ces éléments.';
- const ok=await copyValue(prompt);
+ const ok=await copyText(prompt);
  $('ppAIStatus').textContent=ok?'Consigne copiée. Ouvre ChatGPT, colle-la et joins éventuellement les documents en veillant à ne pas transmettre de données nominatives ou sensibles. Colle ensuite la synthèse reçue dans le champ ci-dessous.':'Copie impossible : sélectionne et copie le texte préparé.';
  $('ppAIPrompt').value=prompt;$('ppAIResultPanel').hidden=false;
 };
