@@ -50,7 +50,7 @@ function renderWeek(){
  const visibleRows=rows.filter(x=>(cy==='all'||String(x.cycle)===cy)&&(week==='all'||x.week===week));
  const count=visibleRows.filter(x=>dayFilter==='all'||x.day===dayFilter).length;
  const axis='<div class="calendar-time-axis">'+Array.from({length:14},(_,i)=>'<span style="grid-row:'+(i*2+1)+'">'+String(i+7).padStart(2,'0')+':00</span>').join('')+'</div>';
- const cols=days.map((day,i)=>{const date=plusDays(mon,i),dateISO=iso(date);let items=[];
+ const cols=days.map((day,i)=>{if(dayFilter!=='all'&&day!==dayFilter)return '';const date=plusDays(mon,i),dateISO=iso(date);let items=[];
  visibleRows.filter(x=>x.day===day&&(dayFilter==='all'||x.day===day)).forEach(x=>{const t=parseSlotTime(x.time);items.push({kind:'eps',start:t?.start??480,duration:t?Math.max(30,t.end-t.start):60,data:x});});
  events.filter(e=>e.date===dateISO).forEach(e=>items.push({kind:'event',start:timeMinutes(e.startTime)??480,duration:Number(e.duration||60),data:e}));
  items.sort((a,b)=>a.start-b.start);
