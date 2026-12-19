@@ -271,7 +271,7 @@ async function saveClassObservation(c,studentId,text,date,sessionValue,type){
 }
 
 let editingClass=null;function openClass(c=null){editingClass=c;$('classDialogTitle').textContent=c?'Modifier la classe':'Nouvelle classe';$('className').value=c?.name||'';$('classYear').value=c?.year||state.settings.schoolYear||'';$('classDialog').showModal();$('className').focus();}
-$('addClassBtn').onclick=$('quickAddClass').onclick=()=>openClass();$('classForm').onsubmit=async e=>{e.preventDefault();const obj={id:editingClass?.id||uid(),name:$('className').value.trim(),year:$('classYear').value.trim()};if(!obj.name)return;await put('classes',obj);selectedClassId=obj.id;$('classDialog').close();await load();};
+$('addClassBtn').onclick=$('quickAddClass').onclick=()=>openClass();$('closeClassDialog').onclick=$('cancelClassDialog').onclick=()=>{$('classDialog').close();};$('classForm').onsubmit=async e=>{e.preventDefault();const obj={id:editingClass?.id||uid(),name:$('className').value.trim(),year:$('classYear').value.trim()};if(!obj.name){$('className').focus();return;}await put('classes',obj);selectedClassId=obj.id;$('classDialog').close();await load();};
 function openStudent(){ $('studentForm').reset();$('studentDialog').showModal();$('studentLast').focus();}$('saveStudentBtn').onclick=async e=>{e.preventDefault();const last=$('studentLast').value.trim(),first=$('studentFirst').value.trim();if(!last||!first)return;await put('students',{id:uid(),classId:selectedClassId,last,first,createdAt:new Date().toISOString()});$('studentDialog').close();await load();};
 
 
@@ -357,106 +357,100 @@ function openStudentProfile(studentId){
   detail.querySelectorAll('[data-profile-discipline-done]').forEach(b=>b.onclick=async()=>{const r=state.disciplineRecords.find(x=>x.id===b.dataset.profileDisciplineDone);if(r){await put('disciplineRecords',{...r,status:'done'});await load();openStudentProfile(studentId);}});
 }
 
-function parseCSVMatrix(text){
-  const source=text.replace(/^\uFEFF/,'');
-  const firstLine=source.split(/\r?\n/,1)[0]||'';
-  const delimiters=['; ',',','\t'].map(x=>x.trim()).filter(Boolean);
-  const delimiter=delimiters.sort((a,b)=>(firstLine.split(b).length-firstLine.split(a).length))[0]||';';
-  const rows=[];let row=[],cell='',quoted=false;
-  for(let i=0;i<source.length;i++){
-    const ch=source[i];
-    if(ch==='"'&&source[i+1]==='"'&&quoted){cell+='"';i++;}
-    else if(ch==='"')quoted=!quoted;
-    else if(ch===delimiter&&!quoted){row.push(cell.trim());cell='';}
-    else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&source[i+1]==='\n')i++;row.push(cell.trim());if(row.some(v=>v!==''))rows.push(row);row=[];cell='';}
-    else cell+=ch;
-  }
-  row.push(cell.trim());if(row.some(v=>v!==''))rows.push(row);
-  return rows;
+function parseCSVWithDelimiter(source,delimiter){
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<source.length;i++){const ch=source[i];
+  if(ch==='"'&&quoted&&source[i+1]==='"'){cell+='"';i++;}
+  else if(ch==='"'&&(cell===''||quoted)){quoted=!quoted;}
+  else if(ch===delimiter&&!quoted){row.push(cell.trim());cell='';}
+  else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&source[i+1]==='\n')i++;row.push(cell.trim());if(row.some(v=>v!==''))rows.push(row);row=[];cell='';}
+  else cell+=ch;
+ }
+ if(quoted)throw new Error('Le fichier contient un guillemet non refermé. Réexporte-le au format CSV.');
+ row.push(cell.trim());if(row.some(v=>v!==''))rows.push(row);return rows;
 }
-function normalizedHeader(v){return String(v||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();}
-function handleCSV(file){
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    const matrix=parseCSVMatrix(String(reader.result||''));
-    if(!matrix.length){alert('Le fichier CSV est vide.');return;}
-    importHeaders=matrix[0];
-    const headers=importHeaders.map(normalizedHeader);
-    let first=headers.findIndex(x=>['prenom','firstname','first name'].includes(x));
-    let last=headers.findIndex(x=>['nom','lastname','surname','last name'].includes(x));
-    importClassIndex=headers.findIndex(x=>['classe','class','division','groupe','group'].includes(x));
-    const hasHeaders=first>=0||last>=0||importClassIndex>=0;
-    importRows=hasHeaders?matrix.slice(1):matrix;
-    if(!importRows.length){alert('Aucune ligne d’élève trouvée.');return;}
-    if(first<0)first=1;
-    if(last<0)last=0;
-    importFirstIndex=Math.min(first,Math.max(0,importHeaders.length-1));
-    importLastIndex=Math.min(last,Math.max(0,importHeaders.length-1));
-    populateImportColumns();
-    refreshImportPreview();
-    $('importDialog').showModal();
-  };
-  reader.onerror=()=>alert('Impossible de lire ce fichier CSV.');
-  reader.readAsText(file,'UTF-8');
+function parseCSVMatrix(source){
+ source=String(source||'').replace(/^\uFEFF/,'').replace(/\u0000/g,'');
+ let best=[],bestScore=-Infinity;
+ for(const delimiter of [';',',','\t','|']){let rows;try{rows=parseCSVWithDelimiter(source,delimiter);}catch{continue;}if(!rows.length)continue;
+  const widths=rows.slice(0,20).map(r=>r.length),multi=widths.filter(n=>n>1).length,counts={};widths.forEach(n=>counts[n]=(counts[n]||0)+1);
+  const consistency=Math.max(0,...Object.values(counts))/widths.length,score=multi*10+consistency*5+Math.max(0,widths[0]-1);
+  if(score>bestScore){bestScore=score;best=rows;}
+ }return best;
+}
+function normalizedHeader(v){return String(v||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2019']/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
+function headerKind(v){
+ const h=normalizedHeader(v),c=h.replace(/\s/g,'');
+ if(['prenom','prenoms','firstname','first name','given name','eleve prenom','prenom eleve'].includes(h)||['prenom','prenoms','firstname','givenname'].includes(c))return 'first';
+ if(['nom','noms','lastname','last name','surname','family name','eleve nom','nom eleve'].includes(h)||['nom','noms','lastname','surname','familyname'].includes(c))return 'last';
+ if(['classe','class','division','groupe','group','class name'].includes(h)||['classe','class','division','groupe','group'].includes(c))return 'class';
+ return '';
+}
+async function readCSVFile(file){
+ const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer);
+ if(bytes[0]===255&&bytes[1]===254)return new TextDecoder('utf-16le').decode(buffer).replace(/^\uFEFF/,'');
+ if(bytes[0]===254&&bytes[1]===255)return new TextDecoder('utf-16be').decode(buffer).replace(/^\uFEFF/,'');
+ try{return new TextDecoder('utf-8',{fatal:true}).decode(buffer).replace(/^\uFEFF/,'');}
+ catch{return new TextDecoder('windows-1252').decode(buffer).replace(/^\uFEFF/,'');}
+}
+async function handleCSV(file){
+ if(!file)return;
+ try{
+  const matrix=parseCSVMatrix(await readCSVFile(file));
+  if(!matrix.length){alert('Le fichier CSV est vide ou son format n’a pas pu être reconnu. Réexporte-le depuis Excel ou Numbers en CSV.');return;}
+  let header=-1,first=-1,last=-1,klass=-1;
+  for(let i=0;i<Math.min(matrix.length,10);i++){const kinds=matrix[i].map(headerKind),f=kinds.indexOf('first'),l=kinds.indexOf('last');if(f>=0&&l>=0){header=i;first=f;last=l;klass=kinds.indexOf('class');break;}}
+  const width=Math.max(...matrix.map(r=>r.length));
+  if(header>=0){importHeaders=Array.from({length:width},(_,i)=>matrix[header][i]||('Colonne '+(i+1)));importRows=matrix.slice(header+1);importFirstIndex=first;importLastIndex=last;importClassIndex=klass;}
+  else{importHeaders=Array.from({length:width},(_,i)=>'Colonne '+(i+1));importRows=matrix;importFirstIndex=width>1?1:0;importLastIndex=0;importClassIndex=-1;}
+  importRows=importRows.filter(row=>row.some(v=>String(v||'').trim()!==''));
+  if(!importRows.length){alert('Les en-têtes ont été détectés, mais aucune ligne d’élève n’a été trouvée.');return;}
+  populateImportColumns();refreshImportPreview();$('importDialog').showModal();
+ }catch(error){console.error(error);alert(error?.message||'Impossible de lire ce fichier CSV.');}
+ finally{const input=$('csvInput');if(input)input.value='';}
 }
 function populateImportColumns(){
-  const width=Math.max(importHeaders.length,...importRows.map(r=>r.length));
-  const options=Array.from({length:width},(_,i)=>`<option value="${i}">${esc(importHeaders[i]||`Colonne ${i+1}`)}</option>`).join('');
-  $('importFirstColumn').innerHTML=options;$('importLastColumn').innerHTML=options;
-  $('importFirstColumn').value=String(importFirstIndex);$('importLastColumn').value=String(importLastIndex);
-  $('importClassColumn').innerHTML='<option value="-1">Aucune — utiliser la classe sélectionnée</option>'+options;
-  $('importClassColumn').value=String(importClassIndex);
-  $('importFirstColumn').onchange=e=>{importFirstIndex=Number(e.target.value);refreshImportPreview();};
-  $('importLastColumn').onchange=e=>{importLastIndex=Number(e.target.value);refreshImportPreview();};
-  $('importClassColumn').onchange=e=>{importClassIndex=Number(e.target.value);refreshImportPreview();};
+ const width=Math.max(importHeaders.length,...importRows.map(r=>r.length));
+ const options=Array.from({length:width},(_,i)=>'<option value="'+i+'">'+esc(importHeaders[i]||('Colonne '+(i+1)))+'</option>').join('');
+ $('importFirstColumn').innerHTML=options;$('importLastColumn').innerHTML=options;
+ $('importFirstColumn').value=String(importFirstIndex);$('importLastColumn').value=String(importLastIndex);
+ $('importClassColumn').innerHTML='<option value="-1">Aucune — utiliser la classe sélectionnée</option>'+options;
+ $('importClassColumn').value=String(importClassIndex);
+ $('importFirstColumn').onchange=e=>{importFirstIndex=Number(e.target.value);refreshImportPreview();};
+ $('importLastColumn').onchange=e=>{importLastIndex=Number(e.target.value);refreshImportPreview();};
+ $('importClassColumn').onchange=e=>{importClassIndex=Number(e.target.value);refreshImportPreview();};
 }
 function importClassName(row){return importClassIndex>=0?String(row[importClassIndex]||'').trim():'';}
 function refreshImportPreview(){
-  const seen=new Set();
-  const candidates=importRows.map((row,index)=>{
-    const first=String(row[importFirstIndex]||'').trim(),fullLast=String(row[importLastIndex]||'').trim(),last=surnameInitial(fullLast);
-    const className=importClassName(row)|| (importClassIndex>=0?'Classe non renseignée':(state.classes.find(c=>c.id===selectedClassId)?.name||'Classe sélectionnée'));
-    if(!first||!fullLast)return null;
-    const targetClass=state.classes.find(c=>c.name.toLocaleLowerCase('fr')===className.toLocaleLowerCase('fr'));
-    const existing=targetClass?state.students.filter(s=>s.classId===targetClass.id):[];
-    const key=`${className.toLocaleLowerCase('fr')}|${first.toLocaleLowerCase('fr')}|${fullLast.toLocaleLowerCase('fr')}`;
-    const conflict=existing.some(s=>s.first.toLocaleLowerCase('fr')===first.toLocaleLowerCase('fr')&&String(s.last).toLocaleLowerCase('fr')===fullLast.toLocaleLowerCase('fr'))||seen.has(key);
-    seen.add(key);
-    return {index,first,last,fullLast,className,conflict};
-  }).filter(Boolean);
-  const groups={};candidates.forEach(p=>groups[p.className]=(groups[p.className]||0)+1);
-  const groupText=Object.entries(groups).map(([name,count])=>`${name} : ${count} élève(s)`).join(' · ');
-  $('importSummary').textContent=`${candidates.length} élève(s) exploitable(s)${Object.keys(groups).length?' · '+Object.keys(groups).length+' classe(s) détectée(s)':''}. ${groupText}`;
-  $('importPreview').innerHTML=candidates.map(p=>`<label class="preview-choice"><input type="checkbox" data-import-row="${p.index}" ${p.conflict?'':'checked'}><span>${esc(p.first)} ${esc(p.last)}. <em>${esc(p.className)}</em>${p.conflict?'<small>Correspondance possible : vérifier si doublon ou homonyme</small>':''}</span></label>`).join('');
-  $('confirmImportBtn').disabled=candidates.length===0;
+ const seen=new Set(),candidates=importRows.map((row,index)=>{
+  const first=String(row[importFirstIndex]||'').trim(),fullLast=String(row[importLastIndex]||'').trim();
+  const className=importClassName(row)||(importClassIndex>=0?'Classe non renseignée':(state.classes.find(c=>c.id===selectedClassId)?.name||'Classe sélectionnée'));
+  if(!first||!fullLast)return null;
+  const targetClass=state.classes.find(c=>c.name.toLocaleLowerCase('fr')===className.toLocaleLowerCase('fr')),existing=targetClass?state.students.filter(s=>s.classId===targetClass.id):[];
+  const key=className.toLocaleLowerCase('fr')+'|'+first.toLocaleLowerCase('fr')+'|'+fullLast.toLocaleLowerCase('fr');
+  const conflict=existing.some(s=>s.first.toLocaleLowerCase('fr')===first.toLocaleLowerCase('fr')&&String(s.last).toLocaleLowerCase('fr')===fullLast.toLocaleLowerCase('fr'))||seen.has(key);
+  seen.add(key);return {index,first,last:surnameInitial(fullLast),fullLast,className,conflict};
+ }).filter(Boolean);
+ const groups={};candidates.forEach(p=>groups[p.className]=(groups[p.className]||0)+1);
+ const groupText=Object.entries(groups).map(([name,count])=>name+' : '+count+' élève(s)').join(' · '),invalid=importRows.length-candidates.length;
+ $('importSummary').textContent=candidates.length+' élève(s) détecté(s) · '+Object.keys(groups).length+' classe(s). '+groupText+(invalid?' · '+invalid+' ligne(s) sans prénom ou nom ignorée(s)':'')+'. Vérifie les colonnes avant de confirmer.';
+ $('importPreview').innerHTML=candidates.map(p=>'<label class="preview-choice"><input type="checkbox" data-import-row="'+p.index+'" '+(p.conflict?'':'checked')+'><span>'+esc(p.first)+' '+esc(p.last)+'. <em>'+esc(p.className)+'</em>'+(p.conflict?'<small>Doublon possible : vérifie avant de cocher</small>':'')+'</span></label>').join('');
+ $('confirmImportBtn').disabled=candidates.length===0;
 }
 $('confirmImportBtn').onclick=async e=>{
-  e.preventDefault();
-  const selected=new Set([...$('importPreview').querySelectorAll('[data-import-row]:checked')].map(x=>Number(x.dataset.importRow)));
-  let added=0,created=0,skipped=0;
-  const classMap=new Map(state.classes.map(c=>[c.name.toLocaleLowerCase('fr'),c]));
-  const known=new Set(state.students.map(s=>`${s.classId}|${s.first.toLocaleLowerCase('fr')}|${String(s.last).toLocaleLowerCase('fr')}`));
-  for(let i=0;i<importRows.length;i++){
-    if(!selected.has(i))continue;
-    const row=importRows[i],first=String(row[importFirstIndex]||'').trim(),last=String(row[importLastIndex]||'').trim();
-    if(!first||!last)continue;
-    const className=importClassName(row)||(importClassIndex>=0?'':(state.classes.find(c=>c.id===selectedClassId)?.name||''));
-    if(!className){skipped++;continue;}
-    const classKey=className.toLocaleLowerCase('fr');
-    let targetClass=classMap.get(classKey);
-    if(!targetClass){
-      targetClass={id:uid(),name:className,year:state.settings.schoolYear||''};
-      await put('classes',targetClass);classMap.set(classKey,targetClass);created++;
-    }
-    const key=`${targetClass.id}|${first.toLocaleLowerCase('fr')}|${last.toLocaleLowerCase('fr')}`;
-    if(known.has(key)){skipped++;continue;}
-    await put('students',{id:uid(),classId:targetClass.id,first,last,createdAt:new Date().toISOString()});known.add(key);added++;
-  }
-  const classNames=[...new Set(importRows.filter((_,i)=>selected.has(i)).map(row=>importClassName(row)||(importClassIndex>=0?'':(state.classes.find(c=>c.id===selectedClassId)?.name||''))).filter(Boolean))];
-  const firstClass=classNames.length===1?classMap.get(classNames[0].toLocaleLowerCase('fr')):null;
-  selectedClassId=firstClass?.id||selectedClassId;
-  $('importDialog').close();$('backupStatus').textContent=`${created} classe(s) créée(s), ${added} élève(s) importé(s), ${skipped} doublon(s)/ligne(s) ignoré(s).`;await load();
+ e.preventDefault();const selected=new Set([...$('importPreview').querySelectorAll('[data-import-row]:checked')].map(x=>Number(x.dataset.importRow)));
+ let added=0,created=0,skipped=0;const classMap=new Map(state.classes.map(c=>[c.name.toLocaleLowerCase('fr'),c]));
+ const known=new Set(state.students.map(s=>s.classId+'|'+s.first.toLocaleLowerCase('fr')+'|'+String(s.last).toLocaleLowerCase('fr')));
+ for(let i=0;i<importRows.length;i++){if(!selected.has(i))continue;const row=importRows[i],first=String(row[importFirstIndex]||'').trim(),last=String(row[importLastIndex]||'').trim();if(!first||!last){skipped++;continue;}
+  const className=importClassName(row)||(importClassIndex>=0?'':(state.classes.find(c=>c.id===selectedClassId)?.name||''));if(!className){skipped++;continue;}
+  const classKey=className.toLocaleLowerCase('fr');let targetClass=classMap.get(classKey);
+  if(!targetClass){targetClass={id:uid(),name:className,year:state.settings.schoolYear||''};await put('classes',targetClass);classMap.set(classKey,targetClass);created++;}
+  const key=targetClass.id+'|'+first.toLocaleLowerCase('fr')+'|'+last.toLocaleLowerCase('fr');if(known.has(key)){skipped++;continue;}
+  await put('students',{id:uid(),classId:targetClass.id,first,last,createdAt:new Date().toISOString()});known.add(key);added++;
+ }
+ const classNames=[...new Set(importRows.filter((_,i)=>selected.has(i)).map(row=>importClassName(row)||(importClassIndex>=0?'':(state.classes.find(c=>c.id===selectedClassId)?.name||''))).filter(Boolean))];
+ const firstClass=classNames.length===1?classMap.get(classNames[0].toLocaleLowerCase('fr')):null;selectedClassId=firstClass?.id||selectedClassId;
+ $('importDialog').close();$('backupStatus').textContent=created+' classe(s) créée(s), '+added+' élève(s) importé(s), '+skipped+' doublon(s)/ligne(s) ignoré(s).';await load();
 };
 
 // Fiches de suivi hebdomadaires — grille inspirée de la fiche papier fournie.
