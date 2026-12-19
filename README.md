@@ -1,4 +1,4 @@
-# Carnet EPS — Version 5.5
+# Carnet EPS — Version 5.10
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -329,6 +329,16 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Identification du nombre d'élèves sans données, sans leur attribuer de résultat.
 - Impression / PDF via la fenêtre d'impression du navigateur.
 - Traitement local uniquement, sans changement de base de données.
+
+
+
+## Version 5.10 — commandes rapides et configuration IA
+- Ajout d'un accès rapide à la configuration de la clé API IA depuis la barre supérieure.
+- La clé API est enregistrée localement sur l'appareil et n'est pas incluse dans les sauvegardes exportées.
+- Ajout d'un test de connexion à l'API pour vérifier la clé configurée.
+- Ajout de commandes rapides pour exporter et restaurer une sauvegarde des données du carnet.
+- La génération de synthèses assistée par IA reste à finaliser : la configuration de la clé et son test ne signifient pas que toutes les fonctions IA sont déjà connectées.
+- Les données pédagogiques restent stockées localement dans le navigateur ; effectuer une sauvegarde régulière avant toute mise à jour importante.
 
 
 ## Nouveautés V5.2 à V5.5
