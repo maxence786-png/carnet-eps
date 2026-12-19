@@ -566,3 +566,33 @@ dialog::backdrop{background:#10271d88;backdrop-filter:blur(4px)}
 @media(max-width:700px){.calendar-week-panel{padding:12px 9px}.calendar-week-toolbar{position:relative;grid-template-columns:1fr 1fr;gap:7px}.calendar-week-toolbar label{grid-column:1/-1}.calendar-week-grid{grid-template-columns:34px repeat(5,minmax(78vw,1fr));gap:5px;padding-bottom:12px}.calendar-day-column{min-width:0}.calendar-day-head{position:sticky;top:0;z-index:2}.calendar-day-timeline{padding-left:4px;padding-right:4px}.calendar-slot{padding:5px}.calendar-slot-actions{gap:3px}.calendar-slot-actions button{font-size:9px;padding:4px}.calendar-event-inputs{grid-template-columns:1fr 1fr;gap:8px}.calendar-event-form label{font-size:12px}.calendar-event-actions button{flex:1}}
 @media(max-width:380px){.calendar-event-inputs{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.calendar-week-grid{scroll-behavior:auto}}
+
+
+/* V5.8 — emploi du temps lisible, inspiration Pronote */
+.calendar-week-grid{grid-template-columns:46px repeat(5,minmax(165px,1fr));}
+.calendar-time-axis{grid-template-rows:repeat(28,18px);padding-top:39px;font-size:10px}
+.calendar-time-axis span{transform:translateY(-5px)}
+.calendar-day-timeline{grid-template-rows:repeat(28,18px);min-height:504px;background:repeating-linear-gradient(to bottom,transparent 0,transparent 35px,#e6ece7 35px,#e6ece7 36px)}
+.calendar-slot{padding:6px 7px;gap:3px;border-radius:8px}
+.calendar-slot strong{font-size:11px;line-height:1.3}
+.calendar-slot small{font-size:10px;line-height:1.3}
+.calendar-slot-time{font-size:10px}
+.calendar-slot-eps{border-left:5px solid #39875b;background:#f5fbf6}
+.calendar-slot-event{border-left:5px solid #c18a32;background:#fff9ed}
+.calendar-day-head{padding:12px 10px}
+.calendar-day-head strong{font-size:13px}
+@media(max-width:700px){
+ .calendar-week-grid{grid-template-columns:repeat(5,minmax(78vw,1fr));gap:8px;padding:0 2px 14px}
+ .calendar-time-axis{display:none}
+ .calendar-day-column{min-width:0}
+ .calendar-day-head{position:sticky;top:0;z-index:2;padding:13px 12px}
+ .calendar-day-head strong{font-size:15px}
+ .calendar-day-timeline{display:grid;grid-template-rows:none;gap:9px;min-height:90px;padding:10px;background:#f8fbf8}
+ .calendar-slot{grid-row:auto!important;min-height:78px;overflow:visible;padding:11px 12px;gap:5px;border-radius:11px}
+ .calendar-slot strong{font-size:14px;line-height:1.35}
+ .calendar-slot small{font-size:12px;line-height:1.4}
+ .calendar-slot-time{font-size:12px}
+ .calendar-slot-actions button{font-size:11px;padding:7px 9px}
+ .calendar-slot-eps{border-left-width:6px}
+ .calendar-slot-event{border-left-width:6px}
+}
