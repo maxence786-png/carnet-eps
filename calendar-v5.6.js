@@ -47,6 +47,7 @@ function parseCapture(){
  if(place&&!$('calendarEventPlace').value)$('calendarEventPlace').value=place[1].trim().replace(/[,.]$/,'');
  const missing=[];if(!$('calendarEventDate').value)missing.push('date');if(!$('calendarEventStart').value)missing.push('heure');if(!$('calendarEventTitle').value.trim())missing.push('nom');
  $('calendarEventStatus').textContent=(date||tm.length?'Informations détectées. ':'')+(missing.length?'À compléter : '+missing.join(', ')+'.':'Vérifie les champs avant d’enregistrer.');
+ showConflictNotice(eventConflicts($('calendarEventDate').value,$('calendarEventStart').value,$('calendarEventDuration').value,$('calendarEventId').value,$('calendarEventRepeat').value));
 }
 function parseSlotTime(value){const matches=[...String(value||'').matchAll(/(\d{1,2})\s*h\s*(\d{2})/gi)];if(!matches.length)return null;const start=Number(matches[0][1])*60+Number(matches[0][2]);const end=matches[1]?Number(matches[1][1])*60+Number(matches[1][2]):start+60;return {start,end};}
 function eventCard(e){const start=timeMinutes(e.startTime)||0;return '<article class="calendar-slot calendar-slot-event"><span class="calendar-slot-time">'+esc(e.startTime)+' – '+esc(timeLabel(start+Number(e.duration||60)))+'</span><strong>'+esc(e.title)+'</strong><small>'+esc(({meeting:'Réunion',school:'Vie du collège',outing:'Sortie / événement',training:'Formation',other:'Autre'})[e.type]||'Événement')+(e.place?' · '+esc(e.place):'')+'</small><div class="calendar-slot-actions"><button type="button" class="mini-btn" data-edit-event="'+esc(e.id)+'">Modifier</button><button type="button" class="mini-btn" data-delete-event="'+esc(e.id)+'">Supprimer</button></div></article>';}
@@ -99,5 +100,6 @@ $('calendarPrevWeek').onclick=()=>setWeek(plusDays(weekDate,-7));$('calendarNext
 ['timetableCycle','timetableDay','timetableWeek'].forEach(id=>$(id).addEventListener('change',renderWeek));
 function renderAll(){renderWeek();renderEventsList();renderReminders();}
 window.renderCalendarWeek=renderAll;const previousRender=window.renderMyTimetable;window.renderMyTimetable=function(){if(typeof previousRender==='function')previousRender();renderAll();};
+resetForm();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{setWeek(new Date());renderAll();});else{setWeek(new Date());renderAll();}
 })();
