@@ -21,6 +21,7 @@ panel.innerHTML=`
  <p class="small-text muted">Précise que les obligations applicables aux élèves et les modalités d'assiduité sont déterminées par le règlement intérieur de l'établissement.</p>
  <label>Importer le règlement intérieur (PDF, texte sélectionnable)<input id="parentLegalRIPdf" type="file" accept="application/pdf"></label>
  <p id="parentLegalPdfStatus" class="small-text muted">Le PDF sera lu localement dans ton navigateur. Les PDF scannés sans couche texte ne pourront pas être extraits automatiquement.</p>
+ <label>Texte extrait du PDF — sélectionne uniquement le passage utile puis copie-le dans l'extrait ci-dessous<textarea id="parentLegalRIExtract" rows="5" readonly placeholder="Le texte extrait apparaîtra ici…"></textarea></label>
  <label>Référence du règlement intérieur (facultatif)<input id="parentLegalRIArticle" placeholder="Ex. Article 3 – Respect des personnes et du matériel"></label>
  <label>Extrait exact du règlement intérieur (facultatif)<textarea id="parentLegalRIText" rows="3" placeholder="Colle ici le passage pertinent du règlement intérieur de ton établissement…"></textarea></label>
  <p class="small-text muted">Les références sélectionnées et l'extrait du règlement seront ajoutés au brouillon avec leurs sources. Vérifie leur pertinence et leur actualité avant de conserver ou d'envoyer le message.</p>
@@ -50,9 +51,9 @@ $('parentLegalRIPdf').addEventListener('change',async ev=>{
    all+='\\n[Page '+n+']\\n'+lines;
   }
   if(all.replace(/\\s/g,'').length<40)throw new Error('Aucun texte exploitable détecté. Le PDF est peut-être un scan image.');
-  $('parentLegalRIText').value=all.trim();
-  if(!$('parentLegalRIArticle').value.trim())$('parentLegalRIArticle').value='Extrait importé du règlement intérieur — '+file.name;
-  status.textContent='Texte extrait de '+pdf.numPages+' page(s). Il reste à sélectionner et vérifier le passage pertinent.';
+  $('parentLegalRIExtract').value=all.trim();
+  if(!$('parentLegalRIArticle').value.trim())$('parentLegalRIArticle').value='Règlement intérieur — '+file.name;
+  status.textContent='Texte extrait de '+pdf.numPages+' page(s). Sélectionne uniquement le passage pertinent, copie-le, puis colle-le dans le champ « Extrait exact ». Rien du PDF complet ne sera ajouté au mail.';
  }catch(err){status.textContent='Import impossible : '+err.message;}
 });
 function applyDefaults(){
