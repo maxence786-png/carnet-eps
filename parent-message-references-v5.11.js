@@ -19,12 +19,42 @@ panel.innerHTML=`
  <p class="small-text muted">Rappelle que les obligations des élèves comprennent l'accomplissement des tâches liées aux études, l'assiduité et le respect des règles de fonctionnement et de la vie collective.</p>
  <label class="check-line"><input type="checkbox" id="parentLegalR5111"> Ajouter l'article R.511-1 du Code de l'éducation</label>
  <p class="small-text muted">Précise que les obligations applicables aux élèves et les modalités d'assiduité sont déterminées par le règlement intérieur de l'établissement.</p>
+ <label>Importer le règlement intérieur (PDF, texte sélectionnable)<input id="parentLegalRIPdf" type="file" accept="application/pdf"></label>
+ <p id="parentLegalPdfStatus" class="small-text muted">Le PDF sera lu localement dans ton navigateur. Les PDF scannés sans couche texte ne pourront pas être extraits automatiquement.</p>
  <label>Référence du règlement intérieur (facultatif)<input id="parentLegalRIArticle" placeholder="Ex. Article 3 – Respect des personnes et du matériel"></label>
  <label>Extrait exact du règlement intérieur (facultatif)<textarea id="parentLegalRIText" rows="3" placeholder="Colle ici le passage pertinent du règlement intérieur de ton établissement…"></textarea></label>
  <p class="small-text muted">Les références sélectionnées et l'extrait du règlement seront ajoutés au brouillon avec leurs sources. Vérifie leur pertinence et leur actualité avant de conserver ou d'envoyer le message.</p>
 `;
 signature.parentNode.insertBefore(panel,signature);
 const template=$('parentMessageTemplate');
+$('parentLegalRIPdf').addEventListener('change',async ev=>{
+ const file=ev.target.files&&ev.target.files[0]; if(!file)return;
+ const status=$('parentLegalPdfStatus');
+ if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){status.textContent='Choisis un fichier PDF.';ev.target.value='';return;}
+ if(file.size>15*1024*1024){status.textContent='Fichier trop volumineux (15 Mo maximum).';ev.target.value='';return;}
+ status.textContent='Lecture du PDF en cours…';
+ try{
+  if(!window.pdfjsLib){
+   await new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=resolve;sc.onerror=()=>reject(new Error('Bibliothèque PDF indisponible.'));document.head.append(sc);
+   });
+  }
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const data=new Uint8Array(await file.arrayBuffer());
+  const pdf=await window.pdfjsLib.getDocument({data}).promise;
+  if(pdf.numPages>80)throw new Error('Le PDF dépasse 80 pages. Importe une version plus courte.');
+  let all='';
+  for(let n=1;n<=pdf.numPages;n++){
+   const page=await pdf.getPage(n),content=await page.getTextContent();
+   const lines=content.items.map(x=>x.str).filter(Boolean).join(' ');
+   all+='\\n[Page '+n+']\\n'+lines;
+  }
+  if(all.replace(/\\s/g,'').length<40)throw new Error('Aucun texte exploitable détecté. Le PDF est peut-être un scan image.');
+  $('parentLegalRIText').value=all.trim();
+  if(!$('parentLegalRIArticle').value.trim())$('parentLegalRIArticle').value='Extrait importé du règlement intérieur — '+file.name;
+  status.textContent='Texte extrait de '+pdf.numPages+' page(s). Il reste à sélectionner et vérifier le passage pertinent.';
+ }catch(err){status.textContent='Import impossible : '+err.message;}
+});
 function applyDefaults(){
  const incident=['behavior','incident'].includes(template.value);
  $('parentLegalL5111').checked=incident;
