@@ -2,18 +2,18 @@
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
-## Fonctionnalités présentes
-- Gestion des classes et des élèves.
-- Import CSV avec sélection des colonnes et aperçu avant import.
-- Détection facultative de la colonne « Classe » pour répartir les élèves.
-- Affichage limité au prénom et à l'initiale du nom dans l'interface.
-- Fiches individuelles et historique des observations.
-- Ajout et suppression d'observations.
-- Saisie rapide d'une observation depuis une classe, avec rattachement facultatif à une séance.
-- Trombinoscope de classe avec une zone de note et une dictée individuelle par élève ; enregistrement groupé et rattachement à une séance.
-- Proposition automatique de catégorie par mots-clés, à vérifier par l'enseignant.
-- Dictée vocale en français avec reconstruction des résultats pour limiter les répétitions.
-- Stockage local dans IndexedDB et fonctionnement PWA avec cache des ressources.
+## Fonctionnalités présentes — V5.11
+- Gestion des classes et des élèves, import CSV et affichage limité au prénom et à l'initiale du nom.
+- Fiches élèves, observations individuelles et collectives, saisie rapide et dictée vocale.
+- Cycles, séances, programmation, planning et documents de programmation.
+- Évaluations, suivi des compétences, bilans de cycle et appréciations EPS.
+- Suivi de classe en tant que professeur principal : rendez-vous, appréciations des collègues et documents.
+- Suivi éducatif : mots, rapports, retenues, exclusions et échéances.
+- Préparation de messages aux parents, historique local et copie vers NEO (l'envoi reste manuel).
+- Appui réglementaire facultatif aux messages : articles L.511-1 et R.511-1 du Code de l'éducation et ajout d'un extrait du règlement intérieur.
+- Cahier de texte, suivi scolaire, fiches de suivi et bilans élèves.
+- Sauvegarde et restauration des données du carnet.
+- Application PWA avec stockage local et cache des ressources.
 
 ## Dictée vocale
 La reconnaissance vocale dépend du navigateur, de l'appareil et parfois d'une connexion. Le texte reconnu peut être relu et modifié avant enregistrement. La saisie manuelle reste disponible.
@@ -26,10 +26,10 @@ Le stockage local ne suffit pas, à lui seul, à garantir la conformité réglem
 ## Mise à jour
 Remplacez à la racine du dépôt les sept fichiers de l'archive : `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, `icon.svg` et `README.md`. Attendez la publication GitHub Pages, puis fermez et rouvrez l'application ou actualisez la page. N'effacez pas les données du site pour forcer la mise à jour : cela pourrait supprimer les données locales.
 
-## Périmètre de la V1.8
-Cette version comprend la gestion des classes/élèves, les observations individuelles, la saisie rapide et la dictée vocale. L'analyse IA, les appréciations de cycle et de semestre, ainsi que l'import/analyse des résultats Pronote ne sont pas encore intégrés.
+## Périmètre actuel — V5.11
+Carnet EPS regroupe désormais plusieurs espaces de suivi pédagogique et éducatif. Les fonctions sont accessibles depuis les onglets de l'application. Certaines aides (dictée, catégorisation, références réglementaires) restent indicatives et nécessitent une vérification par l'enseignant.
 
-- **V1.8** : trombinoscope de saisie, dictée par élève, enregistrement groupé et catégorisation indicative par mots-clés.
+Les messages aux parents sont préparés et conservés localement. Leur transfert et leur envoi dans NEO sont manuels. Les références réglementaires proposées ne constituent pas une qualification juridique des faits et ne déterminent pas une sanction : elles doivent être vérifiées et adaptées au règlement intérieur de l'établissement.
 
 ## Historique
 - **V1.6** : observations individuelles saisies depuis une séance et rattachées à l'élève, à la classe, au cycle et à la séance.
