@@ -1,0 +1,50 @@
+/* V5.11 — appui réglementaire vérifiable pour les messages aux parents
+   Les références sont proposées comme repères généraux. L'enseignant vérifie leur pertinence
+   et le règlement intérieur de son établissement avant toute utilisation. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const generate=$('parentMessageGenerate');
+if(!generate||$('parentMessageLegalSupport'))return;
+const signature=$('parentMessageSignature');
+const panel=document.createElement('section');
+panel.id='parentMessageLegalSupport';
+panel.className='parent-legal-support';
+panel.innerHTML=`
+ <div class="panel-head"><div><p class="eyebrow">NOUVEAU · V5.11</p><h3>Appuyer le message sur des textes officiels</h3><p class="muted">Sélectionne uniquement les références adaptées aux faits observés.</p></div></div>
+ <label class="check-line"><input type="checkbox" id="parentLegalL5111"> Ajouter l'article L.511-1 du Code de l'éducation</label>
+ <p class="small-text muted">Rappelle que les obligations des élèves comprennent l'accomplissement des tâches liées aux études, l'assiduité et le respect des règles de fonctionnement et de la vie collective.</p>
+ <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006 教育" target="_blank" rel="noopener" hidden></a>
+ <label class="check-line"><input type="checkbox" id="parentLegalR5111"> Ajouter l'article R.511-1 du Code de l'éducation</label>
+ <p class="small-text muted">Précise que les obligations applicables aux élèves et les modalités d'assiduité sont déterminées par le règlement intérieur de l'établissement.</p>
+ <label>Référence du règlement intérieur (facultatif)<input id="parentLegalRIArticle" placeholder="Ex. Article 3 – Respect des personnes et du matériel"></label>
+ <label>Extrait exact du règlement intérieur (facultatif)<textarea id="parentLegalRIText" rows="3" placeholder="Colle ici le passage pertinent du règlement intérieur de ton établissement…"></textarea></label>
+ <p class="small-text muted">Les références sélectionnées et l'extrait du règlement seront ajoutés au brouillon avec leurs sources. Vérifie leur pertinence et leur actualité avant de conserver ou d'envoyer le message.</p>
+`;
+signature.parentNode.insertBefore(panel,signature);
+const template=$('parentMessageTemplate');
+function applyDefaults(){
+ const incident=['behavior','incident'].includes(template.value);
+ $('parentLegalL5111').checked=incident;
+ $('parentLegalR5111').checked=incident;
+}
+template.addEventListener('change',applyDefaults);
+applyDefaults();
+const previous=generate.onclick;
+generate.onclick=function(event){
+ if(typeof previous==='function')previous.call(this,event);
+ const body=$('parentMessageBody');
+ if(!body)return;
+ const marker='\n\nRéférences et repères réglementaires (à vérifier) :';
+ const base=body.value.split(marker)[0].trimEnd();
+ const refs=[];
+ if($('parentLegalL5111').checked)refs.push("• Code de l’éducation, article L.511-1 : les obligations des élèves comprennent l’accomplissement des tâches inhérentes aux études, l’assiduité et le respect des règles de fonctionnement et de la vie collective.\n  Source officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006524 ಕ್ಲ");
+ if($('parentLegalR5111').checked)refs.push("• Code de l’éducation, article R.511-1 : les obligations applicables aux élèves et les modalités de l’obligation d’assiduité sont déterminées par le règlement intérieur de l’établissement.\n  Source officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000020743458");
+ const ri=$('parentLegalRIArticle').value.trim(),riText=$('parentLegalRIText').value.trim();
+ if(ri||riText)refs.push('• Règlement intérieur de l’établissement'+(ri?' — '+ri:'')+(riText?' : « '+riText+' »':'')+'.');
+ if(refs.length){
+  body.value=base+marker+'\n'+refs.join('\n')+'\n\nCes références constituent des repères généraux. Elles ne qualifient pas à elles seules les faits et ne déterminent pas une sanction. Vérifier le règlement intérieur applicable et adapter le message à la situation précise.';
+  $('parentMessageStatus').textContent='Références ajoutées au brouillon : vérifie leur pertinence et le passage du règlement intérieur.';
+ }
+};
+})();
