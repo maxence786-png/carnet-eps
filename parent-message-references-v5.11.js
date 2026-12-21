@@ -40,7 +40,7 @@ generate.onclick=function(event){
  const marker='\n\nRéférences et repères réglementaires (à vérifier) :';
  const base=body.value.split(marker)[0].trimEnd();
  const refs=[];
- if($('parentLegalL5111').checked)refs.push("• Code de l’éducation, article L.511-1 : les obligations des élèves comprennent l’accomplissement des tâches inhérentes aux études, l’assiduité et le respect des règles de fonctionnement et de la vie collective.\n  Source officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006524 ಕ್ಲ");
+ if($('parentLegalL5111').checked)refs.push("• Code de l’éducation, article L.511-1 : les obligations des élèves comprennent l’accomplissement des tâches inhérentes aux études, l’assiduité et le respect des règles de fonctionnement et de la vie collective.\n  Source officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006525119");
  if($('parentLegalR5111').checked)refs.push("• Code de l’éducation, article R.511-1 : les obligations applicables aux élèves et les modalités de l’obligation d’assiduité sont déterminées par le règlement intérieur de l’établissement.\n  Source officielle : https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000020743458");
  const ri=$('parentLegalRIArticle').value.trim(),riText=$('parentLegalRIText').value.trim();
  if(ri||riText)refs.push('• Règlement intérieur de l’établissement'+(ri?' — '+ri:'')+(riText?' : « '+riText+' »':'')+'.');
