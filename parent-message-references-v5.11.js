@@ -14,7 +14,6 @@ panel.innerHTML=`
  <div class="panel-head"><div><p class="eyebrow">NOUVEAU · V5.11</p><h3>Appuyer le message sur des textes officiels</h3><p class="muted">Sélectionne uniquement les références adaptées aux faits observés.</p></div></div>
  <label class="check-line"><input type="checkbox" id="parentLegalL5111"> Ajouter l'article L.511-1 du Code de l'éducation</label>
  <p class="small-text muted">Rappelle que les obligations des élèves comprennent l'accomplissement des tâches liées aux études, l'assiduité et le respect des règles de fonctionnement et de la vie collective.</p>
- <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006 教育" target="_blank" rel="noopener" hidden></a>
  <label class="check-line"><input type="checkbox" id="parentLegalR5111"> Ajouter l'article R.511-1 du Code de l'éducation</label>
  <p class="small-text muted">Précise que les obligations applicables aux élèves et les modalités d'assiduité sont déterminées par le règlement intérieur de l'établissement.</p>
  <label>Référence du règlement intérieur (facultatif)<input id="parentLegalRIArticle" placeholder="Ex. Article 3 – Respect des personnes et du matériel"></label>
