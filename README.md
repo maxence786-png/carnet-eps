@@ -353,5 +353,6 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Ajout d'une sélection facultative de références du Code de l'éducation dans le module « Messages aux parents ».
 - Références proposées : articles L.511-1 (obligations des élèves) et R.511-1 (rôle du règlement intérieur), avec liens directs vers Légifrance.
 - Possibilité d'ajouter la référence et un extrait exact du règlement intérieur de l'établissement.
+- Import local d'un PDF textuel du règlement intérieur (jusqu'à 15 Mo et 80 pages) avec extraction du texte dans le navigateur ; l'enseignant sélectionne manuellement le passage exact à joindre. Les PDF scannés sans couche texte ne sont pas reconnus automatiquement.
 - Les références sont ajoutées au brouillon, jamais envoyées automatiquement. L'enseignant doit vérifier leur pertinence, leur actualité et l'extrait du règlement avant utilisation.
 - Ces références sont des repères généraux : elles ne qualifient pas juridiquement les faits et ne déterminent pas une sanction.
