@@ -6,6 +6,9 @@
 const $=id=>document.getElementById(id);
 const generate=$('parentMessageGenerate');
 if(!generate||$('parentMessageLegalSupport'))return;
+const style=document.createElement('style');
+style.textContent='.parent-legal-support{border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;background:#f8fbf8}.parent-legal-support .panel-head{margin-bottom:10px}.parent-legal-support label{display:grid;gap:6px;margin:10px 0}.parent-legal-support .check-line{display:flex;align-items:flex-start;gap:9px;font-weight:600}.parent-legal-support input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;margin-top:2px}.parent-legal-support input:not([type=checkbox]),.parent-legal-support textarea{width:100%;box-sizing:border-box}.parent-legal-support .small-text{font-size:12px;line-height:1.45}';
+document.head.append(style);
 const signature=$('parentMessageSignature');
 const panel=document.createElement('section');
 panel.id='parentMessageLegalSupport';
