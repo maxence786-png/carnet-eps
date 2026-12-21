@@ -1,4 +1,4 @@
-# Carnet EPS — Version 5.10
+# Carnet EPS — Version 5.11
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
@@ -347,3 +347,11 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Suivi chronologique de progression d'un élève sur un critère, sans interprétation automatique en cas de niveaux personnalisés.
 - Générateur de documents individuels ou de synthèse de classe, avec choix des rubriques et période, aperçu et impression/PDF.
 - Les documents sont construits localement à partir des données déjà enregistrées. Aucun envoi automatique ni transmission à un service externe.
+
+
+## Version 5.11 — appui réglementaire des messages aux parents
+- Ajout d'une sélection facultative de références du Code de l'éducation dans le module « Messages aux parents ».
+- Références proposées : articles L.511-1 (obligations des élèves) et R.511-1 (rôle du règlement intérieur), avec liens directs vers Légifrance.
+- Possibilité d'ajouter la référence et un extrait exact du règlement intérieur de l'établissement.
+- Les références sont ajoutées au brouillon, jamais envoyées automatiquement. L'enseignant doit vérifier leur pertinence, leur actualité et l'extrait du règlement avant utilisation.
+- Ces références sont des repères généraux : elles ne qualifient pas juridiquement les faits et ne déterminent pas une sanction.
