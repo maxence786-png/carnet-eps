@@ -1,8 +1,8 @@
-# Carnet EPS — Version 5.11
+# Carnet EPS — Version 5.12
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
-## Fonctionnalités présentes — V5.11
+## Fonctionnalités présentes — V5.12
 - Gestion des classes et des élèves, import CSV et affichage limité au prénom et à l'initiale du nom.
 - Fiches élèves, observations individuelles et collectives, saisie rapide et dictée vocale.
 - Cycles, séances, programmation, planning et documents de programmation.
@@ -356,3 +356,9 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Import local d'un PDF textuel du règlement intérieur (jusqu'à 15 Mo et 80 pages) avec extraction du texte dans le navigateur ; l'enseignant sélectionne manuellement le passage exact à joindre. Les PDF scannés sans couche texte ne sont pas reconnus automatiquement.
 - Les références sont ajoutées au brouillon, jamais envoyées automatiquement. L'enseignant doit vérifier leur pertinence, leur actualité et l'extrait du règlement avant utilisation.
 - Ces références sont des repères généraux : elles ne qualifient pas juridiquement les faits et ne déterminent pas une sanction.
+
+
+## Version 5.12 — version visible et actualisation PWA
+- Harmonisation du numéro affiché dans l'en-tête et le pied de page.
+- Cache PWA renouvelé (V50) pour déclencher la récupération des fichiers actualisés.
+- Aucune migration IndexedDB : les données locales existantes sont conservées.
