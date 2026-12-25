@@ -8,24 +8,26 @@ const sw = read('sw.js');
 const app = read('app.js');
 const readme = read('README.md');
 
-const version = html.match(/aria-label="Version ([^"]+)"/)?.[1];
-assert.equal(version, '5.13', 'La version de l’en-tête doit être V5.13.');
-assert.ok(html.includes('Carnet EPS · V5.13'), 'Le pied de page doit afficher V5.13.');
-assert.ok(readme.startsWith('# Carnet EPS — Version 5.13'), 'Le README doit afficher V5.13.');
-assert.ok(app.includes("appVersion:'5.13'"), 'Les sauvegardes doivent annoncer la version applicative V5.13.');
-assert.ok(sw.includes('carnet-eps-v1-cache-51'), 'Le cache PWA doit être renouvelé.');
+assert.equal(html.match(/aria-label="Version ([^"]+)"/)?.[1], '5.13');
+assert.ok(html.includes('Carnet EPS · V5.13'));
+assert.ok(readme.startsWith('# Carnet EPS — Version 5.13'));
+assert.ok(app.includes("appVersion:'5.13'"));
+assert.ok(sw.includes('carnet-eps-v1-cache-51'));
 
-for (const match of html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["']/g)) {
-  const path = match[1].replace(/^\\.\\//, '');
+for (const match of html.matchAll(/<script[^>]*src=["']([^"']+)["']/g)) {
+  const path = match[1].startsWith('./') ? match[1].slice(2) : match[1];
   assert.ok(existsSync(resolve(process.cwd(), path)), 'Script référencé absent : ' + path);
 }
-const assetList = sw.match(/const ASSETS=\\[([^\\]]*)\\]/)?.[1] ?? '';
+const start = sw.indexOf('const ASSETS=[');
+const end = sw.indexOf('];', start);
+assert.ok(start >= 0 && end > start, 'Liste des ressources PWA introuvable.');
+const assetList = sw.slice(start, end);
 for (const match of assetList.matchAll(/["']([^"']+)["']/g)) {
-  const path = match[1].replace(/^\\.\\//, '');
+  const path = match[1].startsWith('./') ? match[1].slice(2) : match[1];
   assert.ok(path === '' || existsSync(resolve(process.cwd(), path)), 'Ressource PWA absente : ' + path);
 }
-assert.ok(!existsSync(resolve(process.cwd(), '.github/workflows/android-apk.yml')), 'Le workflow APK doit être absent.');
-assert.ok(!existsSync(resolve(process.cwd(), 'capacitor.config.json')), 'La configuration Capacitor doit être absente.');
-assert.ok(app.includes('function normalizeIdentity('), 'La normalisation des identités doit être présente.');
-assert.ok(app.includes('setTimeout(()=>URL.revokeObjectURL(url),1500)'), 'L’URL de sauvegarde doit rester disponible pendant le téléchargement.');
+assert.ok(!existsSync(resolve(process.cwd(), '.github/workflows/android-apk.yml')));
+assert.ok(!existsSync(resolve(process.cwd(), 'capacitor.config.json')));
+assert.ok(app.includes('function normalizeIdentity('));
+assert.ok(app.includes('setTimeout(()=>URL.revokeObjectURL(url),1500)'));
 console.log('Carnet EPS : contrôles statiques réussis.');
