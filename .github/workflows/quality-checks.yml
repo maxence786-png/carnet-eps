@@ -1,0 +1,28 @@
+name: Carnet EPS quality checks
+
+on:
+  push:
+    branches: [main, "maintenance/**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier la syntaxe JavaScript
+        run: |
+          for file in *.js; do
+            node --check "$file"
+          done
+      - name: Vérifier les ressources, versions et règles PWA
+        run: node tests/smoke-check.mjs
