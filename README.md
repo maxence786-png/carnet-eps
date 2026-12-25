@@ -1,8 +1,8 @@
-# Carnet EPS — Version 5.12
+# Carnet EPS — Version 5.13
 
 Application web progressive (PWA) de prise de notes pédagogiques en EPS.
 
-## Fonctionnalités présentes — V5.12
+## Fonctionnalités présentes — V5.13
 - Gestion des classes et des élèves, import CSV et affichage limité au prénom et à l'initiale du nom.
 - Fiches élèves, observations individuelles et collectives, saisie rapide et dictée vocale.
 - Cycles, séances, programmation, planning et documents de programmation.
@@ -358,7 +358,15 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 - Ces références sont des repères généraux : elles ne qualifient pas juridiquement les faits et ne déterminent pas une sanction.
 
 
-## Version 5.12 — version visible et actualisation PWA
+## Version 5.13 — version visible et actualisation PWA
 - Harmonisation du numéro affiché dans l'en-tête et le pied de page.
 - Cache PWA renouvelé (V50) pour déclencher la récupération des fichiers actualisés.
 - Aucune migration IndexedDB : les données locales existantes sont conservées.
+
+
+## Version 5.13 — fiabilisation
+- Normalisation des identités lors de l'import CSV pour éviter les doublons liés aux accents, à la casse et aux espaces.
+- Export de sauvegarde fiabilisé : URL temporaire conservée pendant le téléchargement puis libérée.
+- Annulation de restauration réinitialisant correctement le champ fichier ; effacement des données exécuté dans une transaction IndexedDB atomique.
+- Version visible harmonisée et cache PWA renouvelé.
+- Application PWA uniquement, sans génération d'APK.
