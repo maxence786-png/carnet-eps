@@ -24,7 +24,7 @@ Les classes, élèves et observations sont enregistrés localement dans le navig
 Le stockage local ne suffit pas, à lui seul, à garantir la conformité réglementaire d'un usage en établissement. Faites valider les usages et traitements par l'établissement et son délégué à la protection des données avant d'y enregistrer des données réelles.
 
 ## Mise à jour
-Remplacez à la racine du dépôt les sept fichiers de l'archive : `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, `icon.svg` et `README.md`. Attendez la publication GitHub Pages, puis fermez et rouvrez l'application ou actualisez la page. N'effacez pas les données du site pour forcer la mise à jour : cela pourrait supprimer les données locales.
+Après validation et fusion des modifications sur `main`, GitHub Pages publie automatiquement la nouvelle version selon la configuration du dépôt. Fermez puis rouvrez l'application ou actualisez la page. Si l'ancienne version reste affichée, attendez quelques instants et relancez l'application : le cache PWA se renouvelle à l'activation du nouveau service worker. N'effacez pas les données du site pour forcer la mise à jour : cela pourrait supprimer les données locales.
 
 ## Périmètre actuel — V5.13
 Carnet EPS regroupe désormais plusieurs espaces de suivi pédagogique et éducatif. Les fonctions sont accessibles depuis les onglets de l'application. Certaines aides (dictée, catégorisation, références réglementaires) restent indicatives et nécessitent une vérification par l'enseignant.
@@ -360,7 +360,7 @@ Les indicateurs décrivent uniquement les informations présentes dans le carnet
 
 ## Version 5.13 — version visible et actualisation PWA
 - Harmonisation du numéro affiché dans l'en-tête et le pied de page.
-- Cache PWA renouvelé (V50) pour déclencher la récupération des fichiers actualisés.
+- Cache PWA renouvelé (V51) pour déclencher la récupération des fichiers actualisés.
 - Aucune migration IndexedDB : les données locales existantes sont conservées.
 
 
