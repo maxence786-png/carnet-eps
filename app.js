@@ -379,6 +379,7 @@ function parseCSVMatrix(source){
  }return best;
 }
 function normalizedHeader(v){return String(v||'').toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2019']/g,' ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');}
+function normalizeIdentity(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLocaleLowerCase('fr');}
 function headerKind(v){
  const h=normalizedHeader(v),c=h.replace(/\s/g,'');
  if(['prenom','prenoms','firstname','first name','given name','eleve prenom','prenom eleve'].includes(h)||['prenom','prenoms','firstname','givenname'].includes(c))return 'first';
@@ -426,9 +427,9 @@ function refreshImportPreview(){
   const first=String(row[importFirstIndex]||'').trim(),fullLast=String(row[importLastIndex]||'').trim();
   const className=importClassName(row)||(importClassIndex>=0?'Classe non renseignée':(state.classes.find(c=>c.id===selectedClassId)?.name||'Classe sélectionnée'));
   if(!first||!fullLast)return null;
-  const targetClass=state.classes.find(c=>c.name.toLocaleLowerCase('fr')===className.toLocaleLowerCase('fr')),existing=targetClass?state.students.filter(s=>s.classId===targetClass.id):[];
-  const key=className.toLocaleLowerCase('fr')+'|'+first.toLocaleLowerCase('fr')+'|'+fullLast.toLocaleLowerCase('fr');
-  const conflict=existing.some(s=>s.first.toLocaleLowerCase('fr')===first.toLocaleLowerCase('fr')&&String(s.last).toLocaleLowerCase('fr')===fullLast.toLocaleLowerCase('fr'))||seen.has(key);
+  const targetClass=state.classes.find(c=>normalizeIdentity(c.name)===normalizeIdentity(className)),existing=targetClass?state.students.filter(s=>s.classId===targetClass.id):[];
+  const key=normalizeIdentity(className)+'|'+normalizeIdentity(first)+'|'+normalizeIdentity(fullLast);
+  const conflict=existing.some(s=>normalizeIdentity(s.first)===normalizeIdentity(first)&&normalizeIdentity(s.last)===normalizeIdentity(fullLast))||seen.has(key);
   seen.add(key);return {index,first,last:surnameInitial(fullLast),fullLast,className,conflict};
  }).filter(Boolean);
  const groups={};candidates.forEach(p=>groups[p.className]=(groups[p.className]||0)+1);
@@ -439,17 +440,17 @@ function refreshImportPreview(){
 }
 $('confirmImportBtn').onclick=async e=>{
  e.preventDefault();const selected=new Set([...$('importPreview').querySelectorAll('[data-import-row]:checked')].map(x=>Number(x.dataset.importRow)));
- let added=0,created=0,skipped=0;const classMap=new Map(state.classes.map(c=>[c.name.toLocaleLowerCase('fr'),c]));
- const known=new Set(state.students.map(s=>s.classId+'|'+s.first.toLocaleLowerCase('fr')+'|'+String(s.last).toLocaleLowerCase('fr')));
+ let added=0,created=0,skipped=0;const classMap=new Map(state.classes.map(c=>[normalizeIdentity(c.name),c]));
+ const known=new Set(state.students.map(s=>s.classId+'|'+normalizeIdentity(s.first)+'|'+normalizeIdentity(s.last)));
  for(let i=0;i<importRows.length;i++){if(!selected.has(i))continue;const row=importRows[i],first=String(row[importFirstIndex]||'').trim(),last=String(row[importLastIndex]||'').trim();if(!first||!last){skipped++;continue;}
   const className=importClassName(row)||(importClassIndex>=0?'':(state.classes.find(c=>c.id===selectedClassId)?.name||''));if(!className){skipped++;continue;}
-  const classKey=className.toLocaleLowerCase('fr');let targetClass=classMap.get(classKey);
+  const classKey=normalizeIdentity(className);let targetClass=classMap.get(classKey);
   if(!targetClass){targetClass={id:uid(),name:className,year:state.settings.schoolYear||''};await put('classes',targetClass);classMap.set(classKey,targetClass);created++;}
-  const key=targetClass.id+'|'+first.toLocaleLowerCase('fr')+'|'+last.toLocaleLowerCase('fr');if(known.has(key)){skipped++;continue;}
+  const key=targetClass.id+'|'+normalizeIdentity(first)+'|'+normalizeIdentity(last);if(known.has(key)){skipped++;continue;}
   await put('students',{id:uid(),classId:targetClass.id,first,last,createdAt:new Date().toISOString()});known.add(key);added++;
  }
  const classNames=[...new Set(importRows.filter((_,i)=>selected.has(i)).map(row=>importClassName(row)||(importClassIndex>=0?'':(state.classes.find(c=>c.id===selectedClassId)?.name||''))).filter(Boolean))];
- const firstClass=classNames.length===1?classMap.get(classNames[0].toLocaleLowerCase('fr')):null;selectedClassId=firstClass?.id||selectedClassId;
+ const firstClass=classNames.length===1?classMap.get(normalizeIdentity(classNames[0])):null;selectedClassId=firstClass?.id||selectedClassId;
  $('importDialog').close();$('backupStatus').textContent=created+' classe(s) créée(s), '+added+' élève(s) importé(s), '+skipped+' doublon(s)/ligne(s) ignoré(s).';await load();
 };
 
@@ -510,7 +511,7 @@ $('evalClassFilter').onchange=renderEvaluations;$('evalActivityFilter').oninput=
 function renderSchoolResults(){const host=$('schoolResultsList');if(!host)return;host.innerHTML='';if(!state.schoolResults.length){host.className='empty-state';host.textContent='Aucun résultat importé.';return;}host.className='cycle-list';state.schoolResults.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(r=>{const el=document.createElement('article');el.className='cycle-item';el.innerHTML=`<div class="cycle-top"><strong>${esc(r.studentDisplay||r.first+' '+surnameInitial(r.last)+'.')}</strong><span>${esc(r.className||'')}</span></div><p>${esc(r.subject||'Matière non précisée')} · ${esc(r.period||'Période non précisée')} · <strong>${esc(r.grade||'')}</strong>${r.average?' / moyenne '+esc(r.average):''}</p>`;host.append(el);});}
 $('schoolCsvInput').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const matrix=parseCSVMatrix(await file.text());if(matrix.length<2)throw Error('Fichier vide ou sans lignes de données.');const headers=matrix[0].map(normalizedHeader);const idx=(names)=>headers.findIndex(h=>names.includes(h));const first=idx(['prenom','firstname']),last=idx(['nom','lastname','surname']),cl=idx(['classe','class','division']),subject=idx(['matiere','discipline','subject']),period=idx(['periode','period','trimestre']),grade=idx(['note','resultat','grade']),average=idx(['moyenne','average']),date=idx(['date']);if([first,last,cl,subject,grade].some(x=>x<0))throw Error('Colonnes nécessaires manquantes : prénom, nom, classe, matière et note.');let added=0,unmatched=0,duplicates=0;const knownSchool=new Set(state.schoolResults.map(r=>`${r.studentId}|${r.subject}|${r.period}|${r.grade}|${r.date}`));for(const row of matrix.slice(1)){const f=(row[first]||'').trim(),l=(row[last]||'').trim(),cn=(row[cl]||'').trim();if(!f||!l||!cn)continue;const c=state.classes.find(x=>x.name.toLocaleLowerCase('fr')===cn.toLocaleLowerCase('fr'));const pupil=c&&state.students.find(x=>x.classId===c.id&&x.first.toLocaleLowerCase('fr')===f.toLocaleLowerCase('fr')&&String(x.last).toLocaleLowerCase('fr')===l.toLocaleLowerCase('fr'));if(!pupil){unmatched++;continue;}const item={id:uid(),studentId:pupil.id,classId:c.id,className:c.name,first:pupil.first,last:pupil.last,studentDisplay:studentDisplay(pupil,state.students.filter(x=>x.classId===c.id)),subject:row[subject]||'',period:period>=0?row[period]||'':'',grade:row[grade]||'',average:average>=0?row[average]||'':'',date:date>=0?row[date]||'':'',source:file.name};const key=`${item.studentId}|${item.subject}|${item.period}|${item.grade}|${item.date}`;if(knownSchool.has(key)){duplicates++;continue;}knownSchool.add(key);await put('schoolResults',item);added++;}await load();$('schoolImportStatus').textContent=`${added} résultat(s) importé(s), ${duplicates} doublon(s) ignoré(s), ${unmatched} ligne(s) non rapprochée(s). Les correspondances non certaines ont été ignorées.`;}catch(err){$('schoolImportStatus').textContent='Import impossible : '+err.message;}e.target.value='';};
 function formatDate(v){return v?new Date(v+'T12:00:00').toLocaleDateString('fr-FR'):'Date non définie';}function esc(v=''){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('exportBtn').onclick=async()=>{const data={app:'Carnet EPS',version:4,appVersion:'5.9',exportedAt:new Date().toISOString(),classes:state.classes,students:state.students,observations:state.observations,cycles:state.cycles,semesters:state.semesters,followups:state.followups,evaluations:state.evaluations,schoolResults:state.schoolResults,disciplineRecords:state.disciplineRecords,parentMessages:state.parentMessages,cahierEntries:state.cahierEntries,calendarEvents:state.calendarEvents,classMeetings:state.classMeetings,classAppreciations:state.classAppreciations,classDocs:state.classDocs,settings:state.settings};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`carnet-eps-sauvegarde-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);$('backupStatus').textContent='Sauvegarde exportée.';};
+$('exportBtn').onclick=async()=>{const data={app:'Carnet EPS',version:4,appVersion:'5.13',exportedAt:new Date().toISOString(),classes:state.classes,students:state.students,observations:state.observations,cycles:state.cycles,semesters:state.semesters,followups:state.followups,evaluations:state.evaluations,schoolResults:state.schoolResults,disciplineRecords:state.disciplineRecords,parentMessages:state.parentMessages,cahierEntries:state.cahierEntries,calendarEvents:state.calendarEvents,classMeetings:state.classMeetings,classAppreciations:state.classAppreciations,classDocs:state.classDocs,settings:state.settings};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`carnet-eps-sauvegarde-${new Date().toISOString().slice(0,10)}.json`;a.style.display='none';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$('backupStatus').textContent='Sauvegarde exportée.';};
 $('restoreInput').onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  try{
