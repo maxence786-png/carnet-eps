@@ -29,5 +29,5 @@ for (const match of assetList.matchAll(/["']([^"']+)["']/g)) {
 assert.ok(!existsSync(resolve(process.cwd(), '.github/workflows/android-apk.yml')));
 assert.ok(!existsSync(resolve(process.cwd(), 'capacitor.config.json')));
 assert.ok(app.includes('function normalizeIdentity('));
-assert.ok(app.includes('setTimeout(()=>URL.revokeObjectURL(url),1500)'));
+assert.ok(app.includes('setTimeout(()=>URL.revokeObjectURL(url),60000)'));
 console.log('Carnet EPS : contrôles statiques réussis.');
