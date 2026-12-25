@@ -26,7 +26,7 @@ Le stockage local ne suffit pas, à lui seul, à garantir la conformité réglem
 ## Mise à jour
 Remplacez à la racine du dépôt les sept fichiers de l'archive : `index.html`, `app.js`, `styles.css`, `sw.js`, `manifest.webmanifest`, `icon.svg` et `README.md`. Attendez la publication GitHub Pages, puis fermez et rouvrez l'application ou actualisez la page. N'effacez pas les données du site pour forcer la mise à jour : cela pourrait supprimer les données locales.
 
-## Périmètre actuel — V5.11
+## Périmètre actuel — V5.13
 Carnet EPS regroupe désormais plusieurs espaces de suivi pédagogique et éducatif. Les fonctions sont accessibles depuis les onglets de l'application. Certaines aides (dictée, catégorisation, références réglementaires) restent indicatives et nécessitent une vérification par l'enseignant.
 
 Les messages aux parents sont préparés et conservés localement. Leur transfert et leur envoi dans NEO sont manuels. Les références réglementaires proposées ne constituent pas une qualification juridique des faits et ne déterminent pas une sanction : elles doivent être vérifiées et adaptées au règlement intérieur de l'établissement.
